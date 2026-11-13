@@ -282,9 +282,9 @@
  * Others
  *-----------*/
 
-/*1: Show CPU usage and FPS count (override with -DLV_USE_PERF_MONITOR=1)*/
+/*1: Show CPU usage and FPS count (toggle from the DESIGN menu at runtime)*/
 #ifndef LV_USE_PERF_MONITOR
-#define LV_USE_PERF_MONITOR 0
+#define LV_USE_PERF_MONITOR 1
 #endif
 #if LV_USE_PERF_MONITOR
     #define LV_USE_PERF_MONITOR_POS LV_ALIGN_BOTTOM_RIGHT

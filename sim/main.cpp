@@ -281,6 +281,8 @@ int main(int argc, char** argv) {
       argc >= 3 && SDL_strcmp(argv[2], "design2clock") == 0;
   const bool designListShot =
       argc >= 3 && SDL_strcmp(argv[2], "designlist") == 0;
+  const bool perfMenuShot =
+      argc >= 3 && SDL_strcmp(argv[2], "perfmenu") == 0;
   const bool design3ColorShot =
       argc >= 3 && SDL_strcmp(argv[2], "design3color") == 0;
   const bool design3Shot =
@@ -346,7 +348,7 @@ int main(int argc, char** argv) {
 
   ui::init();
   createPerfOverlay();
-  if (screenshot && !perfShot) {
+  if (screenshot && !perfShot && !perfMenuShot) {
     lv_obj_add_flag(lv_layer_sys(), LV_OBJ_FLAG_HIDDEN);
   }
   if (screenshot && !bootShot && !sweepShot && !hotShot && !videoShot &&
@@ -459,6 +461,40 @@ int main(int argc, char** argv) {
     ui::update(demo::make(0.0f));
     lv_tick_inc(40);
     lv_timer_handler();
+  }
+  if (perfMenuShot) {
+    ui::update(demo::make(0.6f));
+    lv_tick_inc(40);
+    lv_timer_handler();
+    gMouseX = 44;
+    gMouseY = 436;
+    gMouseDown = true;
+    for (int i = 0; i < 4; ++i) {
+      lv_tick_inc(40);
+      lv_timer_handler();
+    }
+    gMouseDown = false;
+    for (int i = 0; i < 4; ++i) {
+      lv_tick_inc(40);
+      lv_timer_handler();
+    }
+    // Tap the FPS/CPU row in the DESIGN menu.
+    gMouseX = 400;
+    gMouseY = 386;
+    gMouseDown = true;
+    for (int i = 0; i < 4; ++i) {
+      lv_tick_inc(40);
+      lv_timer_handler();
+    }
+    gMouseDown = false;
+    for (int i = 0; i < 8; ++i) {
+      lv_tick_inc(120);
+      lv_timer_handler();
+      ui::update(demo::make(0.6f));
+    }
+    if (gPerfPanel != nullptr) {
+      lv_obj_add_flag(gPerfPanel, LV_OBJ_FLAG_HIDDEN);
+    }
   }
   if (design2ClockShot) {
     gMouseX = 200;
