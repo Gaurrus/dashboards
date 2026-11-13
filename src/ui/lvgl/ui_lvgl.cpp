@@ -110,6 +110,10 @@ constexpr int kDesignCount = 4;
 int g_currentDesign = 0;
 lv_obj_t* g_designMenu = nullptr;
 lv_obj_t* g_designRows[kDesignCount] = {};
+lv_obj_t* g_perfRow = nullptr;
+lv_obj_t* g_perfRowLabel = nullptr;
+lv_obj_t* g_perfLabel = nullptr;
+bool g_perfMonitorOn = false;
 Values g_lastValues;
 
 lv_obj_t* addTick(lv_obj_t* parent, int cx, int cy, float angleDeg, int rInner,
@@ -1257,6 +1261,51 @@ void applyValues(const Values& v) {
   ui::internal::clockUpdate();
 }
 
+void syncPerfMonitor() {
+  if (g_perfLabel == nullptr) {
+    lv_obj_t* layer = lv_layer_sys();
+    const uint32_t count = lv_obj_get_child_cnt(layer);
+    for (uint32_t i = 0; i < count; ++i) {
+      lv_obj_t* child = lv_obj_get_child(layer, i);
+      if (!lv_obj_check_type(child, &lv_label_class)) {
+        continue;
+      }
+      const char* text = lv_label_get_text(child);
+      if (text != nullptr && strstr(text, " FPS") != nullptr) {
+        g_perfLabel = child;
+        break;
+      }
+    }
+  }
+  if (g_perfLabel == nullptr) {
+    return;
+  }
+  if (g_perfMonitorOn) {
+    lv_obj_clear_flag(g_perfLabel, LV_OBJ_FLAG_HIDDEN);
+  } else {
+    lv_obj_add_flag(g_perfLabel, LV_OBJ_FLAG_HIDDEN);
+  }
+}
+
+void refreshPerfRow() {
+  if (g_perfRowLabel == nullptr) {
+    return;
+  }
+  lv_label_set_text(g_perfRowLabel, g_perfMonitorOn ? "FPS/CPU   ON" : "FPS/CPU   OFF");
+  lv_obj_set_style_text_color(
+      g_perfRowLabel, lv_color_hex(g_perfMonitorOn ? COL_CYAN : COL_TEXT), 0);
+  if (g_perfRow != nullptr) {
+    lv_obj_set_style_border_color(
+        g_perfRow, lv_color_hex(g_perfMonitorOn ? COL_CYAN : COL_TRACK), 0);
+  }
+}
+
+void perfRowCb(lv_event_t* /*e*/) {
+  g_perfMonitorOn = !g_perfMonitorOn;
+  refreshPerfRow();
+  syncPerfMonitor();
+}
+
 void setGearVisible(bool visible) {
   if (g_gearBtn == nullptr) {
     return;
@@ -1345,8 +1394,8 @@ lv_obj_t* createDesignMenu() {
 
   lv_obj_t* panel = lv_obj_create(backdrop);
   lv_obj_remove_style_all(panel);
-  lv_obj_set_size(panel, 320, 312);
-  lv_obj_center(panel);
+  lv_obj_set_size(panel, 320, 368);
+  lv_obj_align(panel, LV_ALIGN_TOP_MID, 0, 84);
   lv_obj_set_style_bg_color(panel, lv_color_hex(0x141A20), 0);
   lv_obj_set_style_bg_opa(panel, LV_OPA_COVER, 0);
   lv_obj_set_style_radius(panel, 16, 0);
@@ -1378,6 +1427,23 @@ lv_obj_t* createDesignMenu() {
     g_designRows[i] = row;
   }
 
+  g_perfRow = lv_obj_create(panel);
+  lv_obj_remove_style_all(g_perfRow);
+  lv_obj_set_pos(g_perfRow, 30, 280);
+  lv_obj_set_size(g_perfRow, 260, 44);
+  lv_obj_set_style_bg_color(g_perfRow, lv_color_hex(0x11161B), 0);
+  lv_obj_set_style_bg_opa(g_perfRow, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(g_perfRow, 10, 0);
+  lv_obj_set_style_border_width(g_perfRow, 1, 0);
+  lv_obj_set_style_border_color(g_perfRow, lv_color_hex(COL_TRACK), 0);
+  lv_obj_add_flag(g_perfRow, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_clear_flag(g_perfRow, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_event_cb(g_perfRow, perfRowCb, LV_EVENT_CLICKED, nullptr);
+  g_perfRowLabel = makeLabel(g_perfRow, "FPS/CPU   OFF",
+                             &lv_font_montserrat_20, COL_TEXT);
+  lv_obj_center(g_perfRowLabel);
+  refreshPerfRow();
+
   lv_obj_move_foreground(backdrop);
   return backdrop;
 }
@@ -1387,6 +1453,7 @@ void designMenuShow() {
     return;
   }
   designMenuUpdateSelection();
+  refreshPerfRow();
   lv_obj_clear_flag(g_designMenu, LV_OBJ_FLAG_HIDDEN);
   lv_obj_move_foreground(g_designMenu);
 }
@@ -1592,6 +1659,8 @@ void init() {
 }
 
 void update(const Values& v) {
+  syncPerfMonitor();
+
   if (ui::internal::byeUpdate(v.ignitionOn)) {
     ui::internal::clockHideSettings();
     colorMenuHide();

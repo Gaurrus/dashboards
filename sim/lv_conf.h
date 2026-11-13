@@ -20,6 +20,7 @@
 
 #define LV_USE_GIF 1
 #define LV_USE_LOG 0
+#define LV_USE_PERF_MONITOR 1
 
 
 #endif
