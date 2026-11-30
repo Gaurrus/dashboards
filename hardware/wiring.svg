@@ -27,7 +27,7 @@
   <rect x="0" y="0" width="1600" height="980" fill="#f5f7fa"/>
 
   <text class="title" x="40" y="45" font-size="28">VW T3 Dash — подключение датчиков (1.6 diesel)</text>
-  <text class="sub" x="40" y="70" font-size="14">Waveshare ESP32-S3-Touch-LCD-7 · I2C GPIO8/9 · ABS speed GPIO6 · RPM с W-терминала генератора · UART2 GPS</text>
+  <text class="sub" x="40" y="70" font-size="14">Waveshare ESP32-S3-Touch-LCD-7 · I2C GPIO8/9 · GPS speed UART2 · RPM с W-терминала генератора · ABS резерв</text>
 
   <!-- Board -->
   <rect class="box" x="40" y="90" width="420" height="720" rx="14"/>
@@ -46,7 +46,7 @@
   <circle cx="450" cy="286" r="6" fill="#f9a825"/>
 
   <text class="h" x="60" y="345" font-size="15">Sensor header</text>
-  <text class="small" x="60" y="362" font-size="11">GPIO6: ABS speed / ADC 0..3.1V</text>
+  <text class="small" x="60" y="362" font-size="11">GPIO6: резерв ABS / ADC 0..3.1V</text>
   <text class="t" x="430" y="376" text-anchor="end" font-size="14">3V3</text>
   <circle cx="450" cy="371" r="6" fill="#d32f2f"/>
   <text class="t" x="430" y="401" text-anchor="end" font-size="14">GND</text>
@@ -66,7 +66,7 @@
   <circle cx="450" cy="581" r="6" fill="#6a1b9a"/>
 
   <text class="note" x="60" y="645" font-size="13">I²C уже занята: GT911 (0x5D/0x14) и CH422G (0x24).</text>
-  <text class="note" x="60" y="668" font-size="13">Свободный выведенный GPIO — GPIO6 (импульсы ABS).</text>
+  <text class="note" x="60" y="668" font-size="13">Свободный GPIO6 — резерв импульсов ABS; скорость — GPS.</text>
   <text class="note" x="60" y="691" font-size="13">12V-входы — только через оптопары/делители.</text>
 
   <!-- ADS1115 -->
@@ -200,7 +200,7 @@
   <circle cx="520" cy="396" r="4" fill="#263238"/>
   <circle cx="520" cy="421" r="4" fill="#2e7d32"/>
   <circle cx="730" cy="446" r="4" fill="#ef6c00"/>
-  <text class="small" x="520" y="500" font-size="10">LM393 с гистерезисом / LM1815; 3.3V square</text>
+  <text class="small" x="520" y="500" font-size="10">резерв; LM393/LM1815; 3.3V square</text>
 
   <line class="power" x1="450" y1="371" x2="520" y2="371"/>
   <line class="gnd" x1="450" y1="396" x2="520" y2="396"/>
@@ -209,7 +209,7 @@
   <!-- GPS -->
   <rect class="card" x="760" y="790" width="250" height="120" rx="10"/>
   <text class="h" x="780" y="817" font-size="16">GPS NEO-6M</text>
-  <text class="small" x="780" y="835" font-size="11">3.3V · 9600 baud</text>
+  <text class="small" x="780" y="835" font-size="11">3.3V · 9600 baud · скорость</text>
   <text class="pin" x="775" y="855" font-size="11" fill="#d32f2f">VCC</text>
   <text class="pin" x="775" y="872" font-size="11" fill="#263238">GND</text>
   <text class="pin" x="775" y="889" font-size="11" fill="#6a1b9a">TX</text>
@@ -243,5 +243,5 @@
   <text class="note" x="60" y="884" font-size="12">3.3V/GND — с гребёнок платы на все модули.</text>
   <text class="note" x="60" y="906" font-size="12">GT911 0x5D/0x14 · CH422G 0x24 · ADS1115 0x48 · MCP23017 0x21</text>
   <text class="note" x="60" y="928" font-size="12">1.6 D/TD: RPM с W-терминала генератора.</text>
-  <text class="note" x="60" y="950" font-size="12">Скорость — ABS → GPIO6; тахометр 0–5500, красная с 4500.</text>
+  <text class="note" x="60" y="950" font-size="12">Скорость — GPS NEO-6M → UART2; тахометр 0–5500, красная с 4500.</text>
 </svg>

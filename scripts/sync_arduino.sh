@@ -13,7 +13,8 @@ python3 "$ROOT/scripts/gen_version.py"
 
 UI_CPP=(ui_lvgl.cpp ui_design_b.cpp ui_design_d.cpp ui_clock.cpp ui_brightness.cpp ui_bye.cpp)
 UI_H=(ui_theme.h ui_design_b.h ui_design_d.h ui_clock.h ui_brightness.h ui_bye.h)
-INC_H=(ui_lvgl.h dash_types.h demo_values.h version.h)
+HAL_CPP=(gps_speed.cpp)
+INC_H=(ui_lvgl.h dash_types.h demo_values.h gps_speed.h version.h)
 ASSET_FILES=(icons.c icons.h font_speed_160.c font_speed_160.h vw_gif.c vw_gif.h bye_gif.c bye_gif.h)
 
 changed=0
@@ -21,6 +22,13 @@ for f in $UI_CPP $UI_H; do
   if ! cmp -s "$SRC/$f" "$DST/$f"; then
     cp "$SRC/$f" "$DST/$f"
     echo "synced  src/ui/lvgl/$f"
+    changed=1
+  fi
+done
+for f in $HAL_CPP; do
+  if ! cmp -s "$ROOT/src/hal/$f" "$DST/$f"; then
+    cp "$ROOT/src/hal/$f" "$DST/$f"
+    echo "synced  src/hal/$f"
     changed=1
   fi
 done
