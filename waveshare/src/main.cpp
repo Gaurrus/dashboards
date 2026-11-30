@@ -11,6 +11,7 @@
 #include <stdio.h>
 
 #include "demo_values.h"
+#include "gps_speed.h"
 #include "lvgl_v8_port.h"
 #include "ui_lvgl.h"
 #include "version.h"
@@ -22,16 +23,34 @@ namespace {
 
 constexpr uint32_t CLOCK_SAVE_MS = 10UL * 60UL * 1000UL;
 
+// NEO-6M on the UART2 header. The board slide switch must route UART0
+// (GPIO43/44) to this header, so debug logs go to native USB CDC instead.
+constexpr int GPS_RX_PIN = 44;  // GPS TX -> ESP32 RX
+constexpr int GPS_TX_PIN = 43;  // ESP32 TX -> GPS RX (optional)
+constexpr uint32_t GPS_BAUD = 9600;
+constexpr uint32_t GPS_HOLD_MS = 3000;
+
 float gDemoTime = 0.0f;
+float gOdometerKm = 0.0f;
+bool gDemoMode = false;
+GpsSpeed gGps;
 Preferences gPrefs;
 String gSerialLine;
 uint32_t gLastClockSaveMs = 0;
+uint32_t gLastUpdateMs = 0;
 
 void saveClock() {
   lvgl_port_lock(-1);
   const uint32_t seconds = ui::clockSeconds();
   lvgl_port_unlock();
   gPrefs.putUInt("clock", seconds);
+}
+
+void saveOdometer() {
+  lvgl_port_lock(-1);
+  const float km = gOdometerKm;
+  lvgl_port_unlock();
+  gPrefs.putFloat("odo", km);
 }
 
 void handleSerial() {
@@ -57,6 +76,31 @@ void handleSerial() {
         lvgl_port_unlock();
         Serial.printf("Clock: %02u:%02u:%02u\n", (unsigned)(seconds / 3600U),
                       (unsigned)((seconds / 60U) % 60U), (unsigned)(seconds % 60U));
+      } else if (gSerialLine == "demo" || gSerialLine == "demo on" ||
+                 gSerialLine == "demo off") {
+        if (gSerialLine == "demo") {
+          gDemoMode = !gDemoMode;
+        } else {
+          gDemoMode = gSerialLine == "demo on";
+        }
+        Serial.printf("Demo mode: %s\n", gDemoMode ? "on" : "off");
+      } else if (gSerialLine == "gps") {
+        lvgl_port_lock(-1);
+        const bool fix = gGps.fixValid();
+        const bool speedValid = gGps.speedValid();
+        const float speed = gGps.speedKmh();
+        const uint32_t sats = gGps.satellites();
+        const uint32_t age = gGps.speedAgeMs();
+        const uint32_t sentences = gGps.sentences();
+        const uint32_t crc = gGps.checksumErrors();
+        const uint32_t chars = gGps.charsProcessed();
+        lvgl_port_unlock();
+        Serial.printf(
+            "GPS: fix=%d speed=%.1f km/h valid=%d age=%lu ms sats=%lu "
+            "fixSentences=%lu crcErrors=%lu chars=%lu\n",
+            fix ? 1 : 0, speed, speedValid ? 1 : 0, (unsigned long)age,
+            (unsigned long)sats, (unsigned long)sentences, (unsigned long)crc,
+            (unsigned long)chars);
       }
       gSerialLine = "";
     } else if (gSerialLine.length() < 32) {
@@ -65,16 +109,38 @@ void handleSerial() {
   }
 }
 
-void demoUpdateCb(lv_timer_t* /*timer*/) {
-  gDemoTime += 0.05f;
-  ui::update(demo::make(gDemoTime));
+void updateCb(lv_timer_t* /*timer*/) {
+  const uint32_t now = millis();
+  float dt = gLastUpdateMs == 0 ? 0.05f : (now - gLastUpdateMs) / 1000.0f;
+  gLastUpdateMs = now;
+  if (dt < 0.0f || dt > 1.0f) {
+    dt = 0.05f;
+  }
+  gDemoTime += dt;
+
+  Values v = demo::make(gDemoTime);
+  if (!gDemoMode) {
+    gGps.poll();
+    v.speedKmh = gGps.speedKmh();
+    v.speedValid = gGps.speedValid();
+    if (v.speedValid) {
+      gOdometerKm += v.speedKmh * dt / 3600.0f;
+    }
+    v.odometerKm = gOdometerKm;
+  }
+  ui::update(v);
 }
 
 }  // namespace
 
 void setup() {
   Serial.begin(115200);
+#if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
+  Serial.setTxTimeoutMs(0);  // never block the dashboard on a missing USB host
+#endif
   Serial.printf("VW T3 dashboard v%s: Waveshare ESP32-S3-Touch-LCD-7\n", T3DASH_VERSION);
+
+  gGps.begin(GPS_RX_PIN, GPS_TX_PIN, GPS_BAUD, GPS_HOLD_MS);
 
   Board* board = new Board();
   board->init();
@@ -97,10 +163,11 @@ void setup() {
   Serial.println("Creating UI");
   lvgl_port_lock(-1);
   ui::init();
-  lv_timer_create(demoUpdateCb, 50, nullptr);
+  lv_timer_create(updateCb, 50, nullptr);
   lvgl_port_unlock();
 
   gPrefs.begin("t3dash", false);
+  gOdometerKm = gPrefs.getFloat("odo", 0.0f);
   const uint32_t savedClock = gPrefs.getUInt("clock", 0xFFFFFFFFU);
   if (savedClock != 0xFFFFFFFFU) {
     lvgl_port_lock(-1);
@@ -113,7 +180,9 @@ void setup() {
   lvgl_port_unlock();
 
   gLastClockSaveMs = millis();
-  Serial.println("Clock: send 'time HH:MM[:SS]' to set, 'time' to read");
+  Serial.printf("Odometer: %.1f km\n", gOdometerKm);
+  Serial.println("Speed: NEO-6M GPS on UART2 (GPIO44 RX / GPIO43 TX, 9600)");
+  Serial.println("Commands: 'gps' status, 'demo [on|off]' bench mode, 'time HH:MM[:SS]'");
 }
 
 void loop() {
@@ -130,6 +199,7 @@ void loop() {
   if (now - gLastClockSaveMs >= CLOCK_SAVE_MS) {
     gLastClockSaveMs = now;
     saveClock();
+    saveOdometer();
   }
   delay(20);
 }

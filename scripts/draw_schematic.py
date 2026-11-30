@@ -149,7 +149,7 @@ for y in range(20, H, 20):
     parts.append(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="#e8eef5" stroke-width="0.4"/>')
 
 text(40, 38, "VW T3 Dashboard — принципиальная электрическая схема", size=25, weight="700")
-text(40, 60, "Waveshare ESP32-S3-Touch-LCD-7 · датчики 1.6 D/TD · лист 1/1 · rev 1 · 2026-11-07", cls="sub", size=11)
+text(40, 60, "Waveshare ESP32-S3-Touch-LCD-7 · датчики 1.6 D/TD · лист 1/1 · rev 2 · 2026-11-30", cls="sub", size=11)
 text(2360, 60, "12 В — только через предохранитель и оптрон", cls="note", size=9, anchor="end", fill="#b71c1c")
 
 # ------------------------------------------------------------------ power
@@ -219,8 +219,9 @@ connector(60, 548, [("1  3V3", "3V3", "#ef6c00"), ("2  GND", "GND", "#263238"),
 connector(60, 620, [("1  3V3", "3V3", "#ef6c00"), ("2  GND", "GND", "#263238"),
                     ("3  ADC/GPIO6", "GPIO6", "#2e7d32")], "J2 SENSOR")
 connector(60, 706, [("1  3V3", "3V3", "#ef6c00"), ("2  GND", "GND", "#263238"),
-                    ("3  TX/GPIO43", "GPIO43", "#6a1b9a"), ("4  RX/GPIO44", "GPIO44", "#6a1b9a")], "J3 UART2")
+                    ("3  TX/GPIO43", "GPIO43", "#6a1b9a"), ("4  RX/GPIO44", "GPIO44", "#6a1b9a")], "J3 UART2 GPS")
 text(60, 820, "GPIO15/16 — RS485; 19/20 — CAN/USB; 11/12/13 — TF. Не занимать.", cls="note", size=8, fill="#b71c1c")
+text(60, 884, "Скорость — GPS NEO-6M (J3 UART2); ABS GPIO6 — резерв.", cls="note", size=8, fill="#2e7d32")
 text(60, 836, "I²C уже занят GT911 (0x5D/0x14) и CH422G (0x20).", cls="note", size=8)
 text(60, 852, "Нумерация pin 1..4 — по шелкографии гребёнки.", cls="note", size=8)
 text(60, 868, "5 В — на USB-C U1; 3.3 В на 5 В не подавать.", cls="note", size=8, fill="#b71c1c")
@@ -527,7 +528,7 @@ line(1360, 1155, 1360, 1170)
 gnd(1360, 1170, "")
 
 # ------------------------------------------------------------------ GPS
-card(1120, 1200, 420, 240, "J4 — NEO-6M GPS", "3.3 В, 9600 бод, UART2")
+card(1120, 1200, 420, 240, "J4 — NEO-6M GPS (скорость)", "3.3 В · 9600 бод · UART2 · скорость и одометр")
 rect(1140, 1250, 110, 110, cls="comp", rx=4, fill="#fff")
 text(1195, 1268, "NEO-6M", cls="ref", size=9, anchor="middle")
 for lab, y in [("VCC", 1290), ("GND", 1308), ("TX", 1326), ("RX", 1344)]:
@@ -535,8 +536,8 @@ for lab, y in [("VCC", 1290), ("GND", 1308), ("TX", 1326), ("RX", 1344)]:
     line(1250, y, 1290, y)
     net(1296, y, {"VCC": "3V3", "GND": "GND", "TX": "GPS_TX", "RX": "GPS_RX"}[lab],
         color={"VCC": "#ef6c00", "GND": "#263238", "TX": "#6a1b9a", "RX": "#6a1b9a"}[lab])
-text(1140, 1390, "TX GPS → GPIO44 (RX U1); RX GPS ← GPIO43 (TX U1).", cls="note", size=8)
-text(1140, 1406, "UART2 делит порт с USB-UART; одновременно не использовать.", cls="note", size=8)
+text(1140, 1390, "TX GPS → GPIO44 (RX U1); RX GPS ← GPIO43 (TX U1, опц.).", cls="note", size=8)
+text(1140, 1406, "Переключатель UART — на UART2; лог по нативному USB CDC.", cls="note", size=8)
 
 # ------------------------------------------------------------------ opto
 card(40, 1200, 660, 660, "OPT1 — 16-канальная оптронная развязка", "PC817, 12 В вход, 3.3 В открытый коллектор")
@@ -669,7 +670,7 @@ notes = [
     ("A3_RPM", "U4.RPM_OUT/R12/C12/D5 → U2.A3"),
     ("GPIO6", "U5.ABS_OUT/R17/C16/D6 → U1.J2.3"),
     ("GPB7", "U3.GPB7 → R18 → Q2.B"),
-    ("GPS_TX/RX", "J4.TX→U1.J3.4 (GPIO44); U1.J3.3→J4.RX"),
+    ("GPS_TX/RX", "J4.TX→U1.J3.4 (GPIO44); U1.J3.3→J4.RX; скорость/одометр"),
     ("GPA0..7", "OUT1..8 опто → U3"),
     ("GPB0..2", "OUT9..11 опто → U3"),
 ]
@@ -696,8 +697,8 @@ for i, r in enumerate(rules):
 rect(1960, 1880, 400, 100, cls="box", rx=4, fill="#fff")
 text(1975, 1902, "VW T3 Dash · schematic", cls="h", size=10, weight="700")
 text(1975, 1920, "Waveshare ESP32-S3-Touch-LCD-7", cls="small", size=8)
-text(1975, 1936, "1.6 D/TD · 12 В · 2026-11-07", cls="small", size=8)
-text(1975, 1952, "rev 1 · лист 1/1", cls="small", size=8)
+text(1975, 1936, "1.6 D/TD · 12 В · 2026-11-30", cls="small", size=8)
+text(1975, 1952, "rev 2 · лист 1/1", cls="small", size=8)
 
 svg = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
