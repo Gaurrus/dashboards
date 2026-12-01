@@ -50,7 +50,7 @@
       "attrs": {
         "baud": "9600",
         "power": "3.3V",
-        "pins": "TX GPS -> GPIO44 (RX U1), RX GPS -> GPIO43 (TX U1, опционально)",
+        "pins": "TX/RX перекрёстно: TX GPS -> GPIO44 (RX U1), RX GPS -> GPIO43 (TX U1, опционально)",
         "note": "скорость и одометр; переключатель UART на плате — в положении UART2"
       }
     },
@@ -244,10 +244,12 @@
       ]
     ],
     [
-      "board:I2C_3V3",
+      "car:+12V_F",
       "rpmFv:VDD",
       "red",
-      []
+      [
+        "через Rdrop 470Ω 1W; V+ ≈ 7.56 В"
+      ]
     ],
     [
       "board:I2C_GND",
@@ -372,7 +374,7 @@
       "signal:oil",
       "orange",
       [
-        "12V active-high"
+        "low-side: +12V -> LED -> лампа/переключатель -> GND"
       ]
     ],
     [
@@ -380,7 +382,7 @@
       "signal:charge",
       "orange",
       [
-        "12V active-high"
+        "low-side: +12V -> LED -> лампа/переключатель -> GND"
       ]
     ],
     [
@@ -388,7 +390,7 @@
       "signal:highBeam",
       "orange",
       [
-        "12V active-high"
+        "high-side: +12V при включении"
       ]
     ],
     [
@@ -396,7 +398,7 @@
       "signal:lowBeam",
       "orange",
       [
-        "12V active-high"
+        "high-side: +12V при включении"
       ]
     ],
     [
@@ -404,7 +406,7 @@
       "signal:turnLeft",
       "orange",
       [
-        "12V active-high"
+        "high-side: +12V при включении"
       ]
     ],
     [
@@ -412,7 +414,7 @@
       "signal:turnRight",
       "orange",
       [
-        "12V active-high"
+        "high-side: +12V при включении"
       ]
     ],
     [
@@ -420,7 +422,7 @@
       "signal:glowPlug",
       "orange",
       [
-        "12V active-high"
+        "low-side: +12V -> LED -> свечи -> GND"
       ]
     ],
     [
@@ -428,7 +430,7 @@
       "signal:ignition",
       "orange",
       [
-        "12V active-high"
+        "high-side: +12V при зажигании"
       ]
     ],
     [
@@ -436,7 +438,7 @@
       "signal:parkingBrake",
       "orange",
       [
-        "12V active-high, make-to-ground handbrake switch"
+        "low-side: концевик замыкает на массу"
       ]
     ],
     [
@@ -444,7 +446,7 @@
       "signal:oilHigh",
       "orange",
       [
-        "12V active-high, optional 1.8 bar"
+        "low-side: датчик 1.8 бар замыкает на массу (опц.)"
       ]
     ],
     [
@@ -452,7 +454,7 @@
       "signal:brakeFault",
       "orange",
       [
-        "12V active-high, fluid level / pressure differential switch"
+        "low-side: датчик уровня/давления замыкает на массу"
       ]
     ],
     [
@@ -476,7 +478,7 @@
       "board:SENSOR_ADC",
       "green",
       [
-        "GPIO6: ABS speed pulses (PCNT)"
+        "GPIO6: резерв импульсов ABS (PCNT)"
       ]
     ],
     [

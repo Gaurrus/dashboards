@@ -219,10 +219,10 @@ connector(60, 548, [("1  3V3", "3V3", "#ef6c00"), ("2  GND", "GND", "#263238"),
 connector(60, 620, [("1  3V3", "3V3", "#ef6c00"), ("2  GND", "GND", "#263238"),
                     ("3  ADC/GPIO6", "GPIO6", "#2e7d32")], "J2 SENSOR")
 connector(60, 706, [("1  3V3", "3V3", "#ef6c00"), ("2  GND", "GND", "#263238"),
-                    ("3  TX/GPIO43", "GPIO43", "#6a1b9a"), ("4  RX/GPIO44", "GPIO44", "#6a1b9a")], "J3 UART2 GPS")
+                    ("3  TX/GPIO43", "GPS_RX", "#6a1b9a"), ("4  RX/GPIO44", "GPS_TX", "#6a1b9a")], "J3 UART2 GPS")
 text(60, 820, "GPIO15/16 — RS485; 19/20 — CAN/USB; 11/12/13 — TF. Не занимать.", cls="note", size=8, fill="#b71c1c")
 text(60, 884, "Скорость — GPS NEO-6M (J3 UART2); ABS GPIO6 — резерв.", cls="note", size=8, fill="#2e7d32")
-text(60, 836, "I²C уже занят GT911 (0x5D/0x14) и CH422G (0x20).", cls="note", size=8)
+text(60, 836, "I²C уже занят GT911 (0x5D/0x14) и CH422G (0x24).", cls="note", size=8)
 text(60, 852, "Нумерация pin 1..4 — по шелкографии гребёнки.", cls="note", size=8)
 text(60, 868, "5 В — на USB-C U1; 3.3 В на 5 В не подавать.", cls="note", size=8, fill="#b71c1c")
 
@@ -364,13 +364,13 @@ text(1740, 890, "Активный зуммер 5 В; D7 — обязательн
 # ------------------------------------------------------------------ U4 IC
 card(480, 620, 320, 280, "U4 — LM2917N-8 (DIP-8)", "F/V, W-терминал генератора")
 ic(540, 680, 200, 200, "U4", "LM2917N-8",
-   [("1", "TACH+"), ("2", "CP1"), ("3", "CP2/IN+"), ("4", "EMIT")],
+   [("1", "TACH+"), ("2", "CP1"), ("3", "CP2"), ("4", "EMIT")],
    [("8", "GND"), ("7", "IN−"), ("6", "V+"), ("5", "COL")])
 for py, lab, col in [(738, "W_IN", "#c62828"), (770, "CP1", "#2e7d32"),
-                     (802, "CP2", "#2e7d32"), (834, "EMIT", "#2e7d32")]:
+                     (802, "CP2", "#2e7d32"), (834, "RPM_OUT", "#2e7d32")]:
     line(516, py, 492, py)
     net(486, py, lab, anchor="end", color=col)
-for py, lab, col in [(738, "GND", "#263238"), (770, "EMIT", "#2e7d32"),
+for py, lab, col in [(738, "GND", "#263238"), (770, "RPM_OUT", "#2e7d32"),
                      (802, "V_FV", "#c62828"), (834, "V_FV", "#c62828")]:
     line(764, py, 788, py)
     net(794, py, lab, color=col)
@@ -515,7 +515,7 @@ line(1260, 1092, 1260, 1106)
 line(1260, 1106, 1280, 1106)
 res_h(1300, 1106, "R17", "1k", w=32)
 line(1316, 1106, 1346, 1106)
-net(1352, 1106, "ABS_GPIO6", color="#2e7d32")
+net(1352, 1106, "GPIO6", color="#2e7d32")
 line(1340, 1106, 1340, 1132)
 line(1320, 1132, 1360, 1132)
 cap_v(1320, 1148, "C16", "100nF")
@@ -536,7 +536,7 @@ for lab, y in [("VCC", 1290), ("GND", 1308), ("TX", 1326), ("RX", 1344)]:
     line(1250, y, 1290, y)
     net(1296, y, {"VCC": "3V3", "GND": "GND", "TX": "GPS_TX", "RX": "GPS_RX"}[lab],
         color={"VCC": "#ef6c00", "GND": "#263238", "TX": "#6a1b9a", "RX": "#6a1b9a"}[lab])
-text(1140, 1390, "TX GPS → GPIO44 (RX U1); RX GPS ← GPIO43 (TX U1, опц.).", cls="note", size=8)
+text(1140, 1390, "TX/RX перекрёстно: TX GPS → GPIO44 (RX U1); RX GPS ← GPIO43 (TX U1, опц.).", cls="note", size=8)
 text(1140, 1406, "Переключатель UART — на UART2; лог по нативному USB CDC.", cls="note", size=8)
 
 # ------------------------------------------------------------------ opto
