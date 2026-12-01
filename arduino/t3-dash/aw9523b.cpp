@@ -43,12 +43,13 @@ bool Aw9523b::begin() {
 }
 
 bool Aw9523b::readInputs(uint16_t& bits) {
-  uint8_t data[2] = {0, 0};
-  if (!readRegs(0x00, data, 2)) {
+  // Read the two input registers separately; do not rely on auto-increment.
+  uint8_t p0 = 0;
+  uint8_t p1 = 0;
+  if (!readRegs(0x00, &p0, 1) || !readRegs(0x01, &p1, 1)) {
     return false;
   }
-  inputs_ = static_cast<uint16_t>(data[0]) |
-            (static_cast<uint16_t>(data[1]) << 8);
+  inputs_ = static_cast<uint16_t>(p0) | (static_cast<uint16_t>(p1) << 8);
   bits = inputs_;
   return true;
 }
