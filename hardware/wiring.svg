@@ -93,44 +93,49 @@
   <text class="pin" x="1025" y="245" text-anchor="end" font-size="12" fill="#2e7d32">A3</text>
   <circle cx="1040" cy="240" r="5" fill="#2e7d32"/>
 
-  <!-- MCP23017 -->
-  <rect class="box" x="760" y="400" width="280" height="340" rx="12"/>
-  <text class="h" x="780" y="430" font-size="18">MCP23017</text>
-  <text class="small" x="780" y="449" font-size="12">16 цифровых I/O · 0x21 · polling</text>
+  <!-- AW9523B -->
+  <rect class="box" x="760" y="400" width="280" height="380" rx="12"/>
+  <text class="h" x="780" y="430" font-size="18">AW9523B</text>
+  <text class="small" x="780" y="449" font-size="12">16 I/O · 0x58 · P0/P1</text>
   <text class="pin" x="775" y="465" font-size="12" fill="#d32f2f">VDD</text>
   <circle cx="760" cy="460" r="5" fill="#d32f2f"/>
-  <text class="pin" x="775" y="490" font-size="12" fill="#263238">GND</text>
-  <circle cx="760" cy="485" r="5" fill="#263238"/>
-  <text class="pin" x="775" y="515" font-size="12" fill="#1565c0">SDA</text>
-  <circle cx="760" cy="510" r="5" fill="#1565c0"/>
-  <text class="pin" x="775" y="540" font-size="12" fill="#f9a825">SCL</text>
-  <circle cx="760" cy="535" r="5" fill="#f9a825"/>
-  <text class="pin" x="775" y="565" font-size="12" fill="#263238">RESET → 3V3</text>
-  <circle cx="760" cy="560" r="5" fill="#263238"/>
+  <text class="pin" x="775" y="495" font-size="12" fill="#263238">GND</text>
+  <circle cx="760" cy="490" r="5" fill="#263238"/>
+  <text class="pin" x="775" y="525" font-size="12" fill="#1565c0">SDA</text>
+  <circle cx="760" cy="520" r="5" fill="#1565c0"/>
+  <text class="pin" x="775" y="555" font-size="12" fill="#f9a825">SCL</text>
+  <circle cx="760" cy="550" r="5" fill="#f9a825"/>
+  <text class="pin" x="775" y="585" font-size="12" fill="#263238">RST → 3V3</text>
+  <circle cx="760" cy="580" r="5" fill="#263238"/>
+  <text class="pin" x="775" y="615" font-size="12" fill="#263238">AD0 → GND</text>
+  <circle cx="760" cy="610" r="5" fill="#263238"/>
+  <text class="pin" x="775" y="645" font-size="12" fill="#263238">AD1 → GND</text>
+  <circle cx="760" cy="640" r="5" fill="#263238"/>
 
-  <text class="pin" x="1025" y="455" text-anchor="end" font-size="12" fill="#2e7d32">GPA0</text>
+  <text class="pin" x="1025" y="455" text-anchor="end" font-size="12" fill="#2e7d32">P0_0</text>
   <circle cx="1040" cy="450" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="485" text-anchor="end" font-size="12" fill="#2e7d32">GPA1</text>
+  <text class="pin" x="1025" y="485" text-anchor="end" font-size="12" fill="#2e7d32">P0_1</text>
   <circle cx="1040" cy="480" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="515" text-anchor="end" font-size="12" fill="#2e7d32">GPA2</text>
+  <text class="pin" x="1025" y="515" text-anchor="end" font-size="12" fill="#2e7d32">P0_2</text>
   <circle cx="1040" cy="510" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="545" text-anchor="end" font-size="12" fill="#2e7d32">GPA3</text>
+  <text class="pin" x="1025" y="545" text-anchor="end" font-size="12" fill="#2e7d32">P0_3</text>
   <circle cx="1040" cy="540" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="575" text-anchor="end" font-size="12" fill="#2e7d32">GPA4</text>
+  <text class="pin" x="1025" y="575" text-anchor="end" font-size="12" fill="#2e7d32">P0_4</text>
   <circle cx="1040" cy="570" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="605" text-anchor="end" font-size="12" fill="#2e7d32">GPA5</text>
+  <text class="pin" x="1025" y="605" text-anchor="end" font-size="12" fill="#2e7d32">P0_5</text>
   <circle cx="1040" cy="600" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="635" text-anchor="end" font-size="12" fill="#2e7d32">GPA6</text>
+  <text class="pin" x="1025" y="635" text-anchor="end" font-size="12" fill="#2e7d32">P0_6</text>
   <circle cx="1040" cy="630" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="665" text-anchor="end" font-size="12" fill="#2e7d32">GPA7</text>
+  <text class="pin" x="1025" y="665" text-anchor="end" font-size="12" fill="#2e7d32">P0_7</text>
   <circle cx="1040" cy="660" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="695" text-anchor="end" font-size="12" fill="#2e7d32">GPB0</text>
+  <text class="pin" x="1025" y="695" text-anchor="end" font-size="12" fill="#2e7d32">P1_0</text>
   <circle cx="1040" cy="690" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="725" text-anchor="end" font-size="12" fill="#2e7d32">GPB1</text>
+  <text class="pin" x="1025" y="725" text-anchor="end" font-size="12" fill="#2e7d32">P1_1</text>
   <circle cx="1040" cy="720" r="5" fill="#2e7d32"/>
-  <text class="pin" x="1025" y="755" text-anchor="end" font-size="12" fill="#2e7d32">GPB2</text>
+  <text class="pin" x="1025" y="755" text-anchor="end" font-size="12" fill="#2e7d32">P1_2</text>
   <circle cx="1040" cy="750" r="5" fill="#2e7d32"/>
-  <text class="small" x="780" y="786" font-size="11">A0=1, A1=0, A2=0 → 0x21</text>
+  <text class="small" x="780" y="770" font-size="10">AD0=AD1=0 (A0/A1) → 0x58; P1_7 — зуммер; P1_3..6 — резерв.</text>
+  <text class="small" x="1200" y="795" font-size="11" fill="#b71c1c">AW9523B: входы — внешние 10k на 3.3V (внутренних pull-up нет).</text>
 
   <!-- Analog sensor cards -->
   <rect class="card" x="1180" y="90" width="360" height="250" rx="10"/>
@@ -230,20 +235,20 @@
 
   <!-- I2C bus rails -->
   <line class="sda" x1="450" y1="261" x2="740" y2="261"/>
-  <line class="sda" x1="740" y1="200" x2="740" y2="510"/>
+  <line class="sda" x1="740" y1="200" x2="740" y2="520"/>
   <line class="sda" x1="740" y1="200" x2="760" y2="200"/>
-  <line class="sda" x1="740" y1="510" x2="760" y2="510"/>
+  <line class="sda" x1="740" y1="520" x2="760" y2="520"/>
 
   <line class="scl" x1="450" y1="286" x2="750" y2="286"/>
-  <line class="scl" x1="750" y1="225" x2="750" y2="535"/>
+  <line class="scl" x1="750" y1="225" x2="750" y2="550"/>
   <line class="scl" x1="750" y1="225" x2="760" y2="225"/>
-  <line class="scl" x1="750" y1="535" x2="760" y2="535"/>
+  <line class="scl" x1="750" y1="550" x2="760" y2="550"/>
 
   <!-- Legend / notes -->
   <rect x="40" y="835" width="460" height="125" rx="10" fill="#ffffff" stroke="#b0bec5" stroke-width="1.5"/>
   <text class="h" x="60" y="860" font-size="15">Питание и важное</text>
   <text class="note" x="60" y="884" font-size="12">3.3V/GND — с гребёнок платы на все модули.</text>
-  <text class="note" x="60" y="906" font-size="12">GT911 0x5D/0x14 · CH422G 0x24 · ADS1115 0x48 · MCP23017 0x21</text>
+  <text class="note" x="60" y="906" font-size="12">GT911 0x5D/0x14 · CH422G 0x24 · ADS1115 0x48 · AW9523B 0x58</text>
   <text class="note" x="60" y="928" font-size="12">1.6 D/TD: RPM с W-терминала генератора.</text>
   <text class="note" x="60" y="950" font-size="12">Скорость — GPS NEO-6M → UART2; тахометр 0–5500, красная с 4500.</text>
 </svg>

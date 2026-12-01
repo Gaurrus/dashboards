@@ -15,6 +15,7 @@
 #include <lvgl.h>
 #include <stdio.h>
 
+#include "aw9523b.h"
 #include "demo_values.h"
 #include "gps_speed.h"
 #include "lvgl_v8_port.h"
@@ -38,11 +39,31 @@ constexpr uint32_t GPS_HOLD_MS = 3000;
 float gDemoTime = 0.0f;
 float gOdometerKm = 0.0f;
 bool gDemoMode = false;
+bool gIoPresent = false;
+bool gBuzzerOn = false;
+uint32_t gLastBeepMs = 0;
 GpsSpeed gGps;
+Aw9523b gIo;
 Preferences gPrefs;
 String gSerialLine;
 uint32_t gLastClockSaveMs = 0;
 uint32_t gLastUpdateMs = 0;
+
+// Opto outputs are open-collector active-low: 0 means the lamp/signal is on.
+void applyIoInputs(Values& v, uint16_t io) {
+  v.oilWarning = (io & (1u << 0)) == 0;
+  v.chargeWarning = (io & (1u << 1)) == 0;
+  v.highBeam = (io & (1u << 2)) == 0;
+  v.lowBeam = (io & (1u << 3)) == 0;
+  v.turnLeft = (io & (1u << 4)) == 0;
+  v.turnRight = (io & (1u << 5)) == 0;
+  v.glowPlug = (io & (1u << 6)) == 0;
+  v.ignitionOn = (io & (1u << 7)) == 0;
+  v.parkingBrake = (io & (1u << 8)) == 0;
+  // bit 9 = oil pressure 1.8 bar (not shown in the UI yet)
+  v.brakeFault = (io & (1u << 10)) == 0;
+  v.fogLight = false;  // no fog-light input on the 11-channel opto board
+}
 
 void saveClock() {
   lvgl_port_lock(-1);
@@ -106,6 +127,23 @@ void handleSerial() {
             fix ? 1 : 0, speed, speedValid ? 1 : 0, (unsigned long)age,
             (unsigned long)sats, (unsigned long)sentences, (unsigned long)crc,
             (unsigned long)chars);
+      } else if (gSerialLine == "io") {
+        lvgl_port_lock(-1);
+        const bool present = gIoPresent;
+        const uint16_t io = gIo.lastInputs();
+        lvgl_port_unlock();
+        Serial.printf("AW9523B: %s at 0x%02X, inputs=0x%04X\n",
+                      present ? "found" : "not found", gIo.address(), io);
+        if (present) {
+          Serial.printf(
+              "  oil=%d charge=%d high=%d low=%d turnL=%d turnR=%d glow=%d "
+              "ign=%d park=%d brakeFault=%d\n",
+              (io & (1u << 0)) == 0, (io & (1u << 1)) == 0,
+              (io & (1u << 2)) == 0, (io & (1u << 3)) == 0,
+              (io & (1u << 4)) == 0, (io & (1u << 5)) == 0,
+              (io & (1u << 6)) == 0, (io & (1u << 7)) == 0,
+              (io & (1u << 8)) == 0, (io & (1u << 10)) == 0);
+        }
       }
       gSerialLine = "";
     } else if (gSerialLine.length() < 32) {
@@ -132,6 +170,28 @@ void updateCb(lv_timer_t* /*timer*/) {
       gOdometerKm += v.speedKmh * dt / 3600.0f;
     }
     v.odometerKm = gOdometerKm;
+
+    if (gIoPresent) {
+      uint16_t io = 0;
+      const bool ioOk = gIo.readInputs(io);
+      if (ioOk) {
+        applyIoInputs(v, io);
+      }
+      // Oil-pressure alarm beeps like the legacy dashboard.
+      if (ioOk && v.oilWarning) {
+        if (now - gLastBeepMs >= 250) {
+          gLastBeepMs = now;
+          gBuzzerOn = !gBuzzerOn;
+          gIo.setBuzzer(gBuzzerOn);
+        }
+      } else if (gBuzzerOn) {
+        gBuzzerOn = false;
+        gIo.setBuzzer(false);
+      }
+    }
+  } else if (gBuzzerOn) {
+    gBuzzerOn = false;
+    gIo.setBuzzer(false);
   }
   ui::update(v);
 }
@@ -162,6 +222,10 @@ void setup() {
 #endif
   assert(board->begin());
 
+  gIoPresent = gIo.begin();
+  Serial.printf("AW9523B: %s at 0x%02X\n",
+                gIoPresent ? "found" : "not found", gIo.address());
+
   Serial.println("Initializing LVGL");
   lvgl_port_init(board->getLCD(), board->getTouch());
 
@@ -187,7 +251,7 @@ void setup() {
   gLastClockSaveMs = millis();
   Serial.printf("Odometer: %.1f km\n", gOdometerKm);
   Serial.println("Speed: NEO-6M GPS on UART2 (GPIO44 RX / GPIO43 TX, 9600)");
-  Serial.println("Commands: 'gps' status, 'demo [on|off]' bench mode, 'time HH:MM[:SS]'");
+  Serial.println("Commands: 'gps' status, 'io' inputs, 'demo [on|off]' bench mode, 'time HH:MM[:SS]'");
 }
 
 void loop() {

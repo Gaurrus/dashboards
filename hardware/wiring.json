@@ -2,7 +2,7 @@
   "version": 1,
   "author": "T3 Dash",
   "editor": "manual",
-  "description": "Подключение датчиков VW T3 с дизелем 1.6 D/TD (CS/JX) к Waveshare ESP32-S3-Touch-LCD-7: I2C, GPS NEO-6M (скорость), UART2, оптопары. Скорость и одометр — по GPS; ABS-гребёнка оставлена резервом. Ручник и неисправность тормозов — раздельные входы. Это документация, а не Wokwi-симуляция.",
+  "description": "Подключение датчиков VW T3 с дизелем 1.6 D/TD (CS/JX) к Waveshare ESP32-S3-Touch-LCD-7: I2C, AW9523B, GPS NEO-6M (скорость), UART2, оптопары. Скорость и одометр — по GPS; ABS-гребёнка оставлена резервом. Ручник и неисправность тормозов — раздельные входы. Это документация, а не Wokwi-симуляция.",
   "board": {
     "name": "Waveshare ESP32-S3-Touch-LCD-7",
     "mcu": "ESP32-S3",
@@ -28,11 +28,12 @@
       }
     },
     {
-      "id": "mcp",
-      "type": "mcp23017",
+      "id": "aw",
+      "type": "aw9523b",
       "attrs": {
-        "address": "0x21",
-        "note": "A0=1, A1=0, A2=0; 0x24 занят CH422G"
+        "address": "0x58 (A0/AD0=0, A1/AD1=0)",
+        "io": "16: P0_0..P0_7, P1_0..P1_7",
+        "note": "P0_0..P0_7 + P1_0..P1_2 — входы оптронов; P1_7 — зуммер; P1_3..P1_6 — резерв. Внутренних pull-up нет: на все входы внешние 10k на 3.3V. После включения порты — выходы; прошивка сразу переводит их в input."
       }
     },
     {
@@ -41,7 +42,7 @@
       "attrs": {
         "input": "12V high-side или low-side (по каналу), 1k/2W + reverse diode",
         "output": "open collector, active-low",
-        "note": "1 канал на каждый 12V-вход; выходы open-collector active-low на MCP23017"
+        "note": "1 канал на каждый 12V-вход; выходы open-collector active-low на AW9523B"
       }
     },
     {
@@ -105,7 +106,7 @@
       "id": "bz",
       "type": "npn-buzzer-driver",
       "attrs": {
-        "input": "MCP23017 GPB7 через 1k",
+        "input": "AW9523B P1_7 через 1k",
         "note": "опционально"
       }
     }
@@ -127,7 +128,7 @@
     ],
     [
       "board:I2C_3V3",
-      "mcp:VDD",
+      "aw:VDD",
       "red",
       [
         "3.3V only"
@@ -135,7 +136,7 @@
     ],
     [
       "board:I2C_GND",
-      "mcp:GND",
+      "aw:GND",
       "black",
       []
     ],
@@ -157,7 +158,7 @@
     ],
     [
       "board:I2C_SDA",
-      "mcp:SDA",
+      "aw:SDA",
       "blue",
       [
         "GPIO8"
@@ -165,7 +166,7 @@
     ],
     [
       "board:I2C_SCL",
-      "mcp:SCL",
+      "aw:SCL",
       "yellow",
       [
         "GPIO9"
@@ -180,32 +181,8 @@
       ]
     ],
     [
-      "mcp:A0",
-      "mcp:VDD",
-      "red",
-      [
-        "address 0x21, A0=1"
-      ]
-    ],
-    [
-      "mcp:A1",
-      "mcp:GND",
-      "black",
-      [
-        "A1=0"
-      ]
-    ],
-    [
-      "mcp:A2",
-      "mcp:GND",
-      "black",
-      [
-        "A2=0"
-      ]
-    ],
-    [
-      "mcp:RESET",
-      "mcp:VDD",
+      "aw:RST",
+      "aw:VDD",
       "red",
       [
         "or 10k pull-up"
@@ -267,7 +244,7 @@
     ],
     [
       "opto:OUT1",
-      "mcp:GPA0",
+      "aw:P0_0",
       "green",
       [
         "oil pressure warning"
@@ -275,7 +252,7 @@
     ],
     [
       "opto:OUT2",
-      "mcp:GPA1",
+      "aw:P0_1",
       "green",
       [
         "charge warning"
@@ -283,7 +260,7 @@
     ],
     [
       "opto:OUT3",
-      "mcp:GPA2",
+      "aw:P0_2",
       "green",
       [
         "high beam"
@@ -291,7 +268,7 @@
     ],
     [
       "opto:OUT4",
-      "mcp:GPA3",
+      "aw:P0_3",
       "green",
       [
         "low beam"
@@ -299,7 +276,7 @@
     ],
     [
       "opto:OUT5",
-      "mcp:GPA4",
+      "aw:P0_4",
       "green",
       [
         "turn left"
@@ -307,7 +284,7 @@
     ],
     [
       "opto:OUT6",
-      "mcp:GPA5",
+      "aw:P0_5",
       "green",
       [
         "turn right"
@@ -315,7 +292,7 @@
     ],
     [
       "opto:OUT7",
-      "mcp:GPA6",
+      "aw:P0_6",
       "green",
       [
         "glow plug"
@@ -323,7 +300,7 @@
     ],
     [
       "opto:OUT8",
-      "mcp:GPA7",
+      "aw:P0_7",
       "green",
       [
         "ignition on"
@@ -331,7 +308,7 @@
     ],
     [
       "opto:OUT9",
-      "mcp:GPB0",
+      "aw:P1_0",
       "green",
       [
         "parking brake (handbrake switch)"
@@ -339,7 +316,7 @@
     ],
     [
       "opto:OUT10",
-      "mcp:GPB1",
+      "aw:P1_1",
       "green",
       [
         "oil pressure 1.8 bar (optional, 1.6 TD)"
@@ -347,7 +324,7 @@
     ],
     [
       "opto:OUT11",
-      "mcp:GPB2",
+      "aw:P1_2",
       "green",
       [
         "brake fault: low fluid / circuit failure"
@@ -528,11 +505,11 @@
       ]
     ],
     [
-      "mcp:GPB7",
+      "aw:P1_7",
       "bz:IN",
       "green",
       [
-        "optional buzzer"
+        "зуммер, выход P1_7 (push-pull)"
       ]
     ],
     [
@@ -540,6 +517,22 @@
       "board:I2C_GND",
       "black",
       []
+    ],
+    [
+      "aw:AD0",
+      "aw:GND",
+      "black",
+      [
+        "0x58"
+      ]
+    ],
+    [
+      "aw:AD1",
+      "aw:GND",
+      "black",
+      [
+        "0x58"
+      ]
     ]
   ],
   "signals": [
@@ -588,73 +581,73 @@
     {
       "name": "oilWarning",
       "source": "12V лампа масла",
-      "input": "MCP23017 GPA0",
+      "input": "AW9523B P0_0",
       "note": "active-low после оптопары"
     },
     {
       "name": "chargeWarning",
       "source": "12V лампа заряда",
-      "input": "MCP23017 GPA1",
+      "input": "AW9523B P0_1",
       "note": "active-low"
     },
     {
       "name": "highBeam",
       "source": "12V дальний свет",
-      "input": "MCP23017 GPA2",
+      "input": "AW9523B P0_2",
       "note": "active-low"
     },
     {
       "name": "lowBeam",
       "source": "12V ближний свет",
-      "input": "MCP23017 GPA3",
+      "input": "AW9523B P0_3",
       "note": "active-low"
     },
     {
       "name": "turnLeft",
       "source": "12V поворотник L",
-      "input": "MCP23017 GPA4",
+      "input": "AW9523B P0_4",
       "note": "active-low"
     },
     {
       "name": "turnRight",
       "source": "12V поворотник R",
-      "input": "MCP23017 GPA5",
+      "input": "AW9523B P0_5",
       "note": "active-low"
     },
     {
       "name": "glowPlug",
       "source": "12V свечи накала",
-      "input": "MCP23017 GPA6",
+      "input": "AW9523B P0_6",
       "note": "active-low"
     },
     {
       "name": "ignition",
       "source": "12V клемма 15 (зажигание)",
-      "input": "MCP23017 GPA7",
+      "input": "AW9523B P0_7",
       "note": "active-low"
     },
     {
       "name": "oilHigh",
       "source": "12V 1.8 бар (1.6 TD)",
-      "input": "MCP23017 GPB1",
+      "input": "AW9523B P1_1",
       "note": "опционально"
     },
     {
       "name": "parkingBrake",
       "source": "концевик ручника (замыкает на массу)",
-      "input": "MCP23017 GPB0",
+      "input": "AW9523B P1_0",
       "note": "отдельный вход; в UI — иконка (P)"
     },
     {
       "name": "brakeFault",
       "source": "датчик уровня жидкости / дифференциальный датчик давления",
-      "input": "MCP23017 GPB2",
+      "input": "AW9523B P1_2",
       "note": "отдельный вход; в UI — иконка brake failure"
     }
   ],
   "notes": [
     "I2C на GPIO8/9 общая с GT911 и CH422G: используйте только свободные адреса.",
-    "GT911: 0x5D/0x14, CH422G: 0x24 (по конфигу платы). ADS1115: 0x48, MCP23017: 0x21.",
+    "GT911: 0x5D/0x14, CH422G: 0x24 (по конфигу платы). ADS1115: 0x48, AW9523B: 0x58.",
     "Все I2C-модули питать только от 3.3V. На плате уже есть pull-up 4.7k; лишние pull-up на модулях лучше снять.",
     "12V-входы заводить только через оптопары/делители. Общий провод платы и автомобиля — по схеме питания.",
     "GPIO6: 0..3.1V ADC. Резервный вход импульсов ABS (PCNT), не для RPM; скорость сейчас идёт с GPS.",
@@ -672,11 +665,14 @@
     "Кривые температуры/топлива проверить по дизельным датчикам; они могут отличаться от waterboxer.",
     "Записи signal:* и car:GND — именованные внешние цепи автомобиля, а не детали на плате.",
     "Диаграмма: hardware/wiring.svg / hardware/wiring.png; подробный netlist: hardware/wiring.json.",
-    "CH422G на этой плате имеет адрес 0x24 (не 0x20): конфликта с ADS1115 0x48 и MCP23017 0x21 нет.",
+    "CH422G на этой плате имеет адрес 0x24 (не 0x20): конфликта с ADS1115 0x48 и AW9523B 0x58 нет.",
     "Перемычка I2C level на Waveshare должна стоять в 3.3 В.",
     "Opto input: oil/charge/glow — low-side (замыкание на массу); beams/turn/ignition — high-side (+12 В).",
     "LM1815 питать от 3.3 В: выход 3.3 В безопасен для GPIO6. При square-wave от ABS ECU LM1815 не ставить.",
     "Полной гальванической изоляции нет, если преобразователь 12→5 В не изолирован; оптроны защищают входы и разрывают сигнальные цепи.",
-    "Принципиальная схема: hardware/schematic.svg / hardware/schematic.png; генератор — scripts/draw_schematic.py."
+    "Принципиальная схема: hardware/schematic.svg / hardware/schematic.png; генератор — scripts/draw_schematic.py.",
+    "AW9523B: внутренних pull-up нет — на все входы оптронов внешние 10k на 3.3V.",
+    "AW9523B после включения все порты — выходы. AD0=AD1=0 даёт низкий уровень; прошивка сразу переводит P0 и P1_0..P1_6 в input.",
+    "AW9523B: P0_0..P0_7 — OUT1..OUT8, P1_0..P1_2 — OUT9..OUT11, P1_7 — зуммер; P1_3..P1_6 — резерв."
   ]
 }

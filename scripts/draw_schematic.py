@@ -304,32 +304,34 @@ line(1147, 460, 1170, 460)
 net(1176, 460, "A2_FUEL", color="#2e7d32")
 text(940, 545, "R1/R2 = 100k/22k; D3 = 3.3 В; R4/R6 — pull-up датчиков.", cls="note", size=8)
 
-# ------------------------------------------------------------------ MCP
-card(1700, 100, 440, 540, "U3 — MCP23017", "MCP23017-E/SP (DIP-28) или модуль, 0x21")
-ic(1780, 160, 280, 440, "U3", "MCP23017",
-   [("9", "VDD"), ("10", "VSS"), ("12", "SCL"), ("13", "SDA"), ("15", "A0"), ("16", "A1"), ("17", "A2"), ("18", "RESET")],
-   [("21", "GPA0"), ("22", "GPA1"), ("23", "GPA2"), ("24", "GPA3"), ("25", "GPA4"), ("26", "GPA5"),
-    ("27", "GPA6"), ("28", "GPA7"), ("1", "GPB0"), ("2", "GPB1"), ("3", "GPB2"), ("8", "GPB7")])
-for py, lab, col in [(218, "3V3", "#ef6c00"), (250, "GND", "#263238"), (282, "SCL", "#f9a825"),
-                     (314, "SDA", "#1565c0"), (346, "3V3", "#ef6c00"), (378, "GND", "#263238"),
-                     (410, "GND", "#263238"), (442, "3V3", "#ef6c00")]:
-    line(1756, py, 1730, py)
-    net(1724, py, lab, anchor="end", color=col)
-right = [
-    (218, "GPA0", "#2e7d32"), (250, "GPA1", "#2e7d32"), (282, "GPA2", "#2e7d32"), (314, "GPA3", "#2e7d32"),
-    (346, "GPA4", "#2e7d32"), (378, "GPA5", "#2e7d32"), (410, "GPA6", "#2e7d32"), (442, "GPA7", "#2e7d32"),
-    (474, "GPB0", "#2e7d32"), (506, "GPB1", "#2e7d32"), (538, "GPB2", "#2e7d32"),
-    (570, "GPB7", "#0d47a1"),
-]
-for py, lab, col in right:
-    line(2060, py, 2088, py)
-    net(2094, py, lab, color=col)
-text(1780, 620, "A0=1, A1=0, A2=0; RESET → 3V3. CH422G — 0x24.", cls="note", size=8)
-text(1780, 634, "GPA0..7/GPB0..2 — входы оптронов; GPB3..6 — NC; GPB7 — зуммер.", cls="note", size=8)
+# ------------------------------------------------------------------ AW9523B
+card(1700, 100, 440, 560, "U3 — AW9523B", "16 I/O, I2C, 0x58; P0/P1")
+rect(1780, 160, 280, 460, cls="box", rx=4, fill="#fff")
+text(1788, 180, "U3", cls="ref", size=12, weight="700")
+text(1788, 194, "AW9523B", cls="h", size=9)
+left = [("", "VDD", "3V3"), ("", "GND", "GND"), ("", "SDA", "SDA"),
+        ("", "SCL", "SCL"), ("", "AD0", "GND"), ("", "AD1", "GND"),
+        ("", "RST", "3V3"), ("", "INT", "NC")]
+for i, (pin, name, netlab) in enumerate(left):
+    py = 230 + i * 32
+    line(1756, py, 1780, py)
+    text(1785, py + 3, f"{pin} {name}".strip(), cls="pin", size=8)
+    col = {"3V3": "#ef6c00", "GND": "#263238", "SDA": "#1565c0",
+           "SCL": "#f9a825", "NC": "#616161"}[netlab]
+    net(1724, py, netlab, anchor="end", color=col)
+right = [f"P0_{i}" for i in range(8)] + [f"P1_{i}" for i in range(8)]
+for i, name in enumerate(right):
+    py = 210 + i * 26
+    line(2060, py, 2084, py)
+    text(2055, py + 3, name, cls="pin", size=8, anchor="end")
+    col = "#0d47a1" if name == "P1_7" else "#2e7d32"
+    net(2090, py, name, color=col)
+text(1788, 630, "AD0=AD1=0 (A0/A1) → 0x58; INT не используется.", cls="note", size=8)
+text(1788, 644, "P0_0..7 + P1_0..2 — оптроны; P1_7 — зуммер; P1_3..6 — резерв.", cls="note", size=8)
 
 # ------------------------------------------------------------------ buzzer
-card(1700, 680, 440, 230, "BZ1 — зуммер (опционально)", "GPB7 → NPN")
-net(1760, 740, "GPB7", color="#0d47a1")
+card(1700, 680, 440, 230, "BZ1 — зуммер (опционально)", "P1_7 → NPN")
+net(1760, 740, "P1_7", color="#0d47a1")
 line(1796, 736, 1820, 736)
 res_h(1840, 736, "R18", "1k", w=34)
 line(1857, 736, 1888, 736)
@@ -631,17 +633,17 @@ gnd(380, 1494, "GND")
 # table
 text(60, 1595, "Каналы OPT1:", cls="h", size=10, weight="700")
 rows = [
-    ("IN1", "масло (low-side)", "OUT1", "GPA0"),
-    ("IN2", "заряд (low-side)", "OUT2", "GPA1"),
-    ("IN3", "дальний свет (high)", "OUT3", "GPA2"),
-    ("IN4", "ближний свет (high)", "OUT4", "GPA3"),
-    ("IN5", "поворот L (high)", "OUT5", "GPA4"),
-    ("IN6", "поворот R (high)", "OUT6", "GPA5"),
-    ("IN7", "свечи накала (low)", "OUT7", "GPA6"),
-    ("IN8", "зажигание 15 (high)", "OUT8", "GPA7"),
-    ("IN9", "ручник (low)", "OUT9", "GPB0"),
-    ("IN10", "масло 1.8 бар (low, опц.)", "OUT10", "GPB1"),
-    ("IN11", "неисправность тормозов (low)", "OUT11", "GPB2"),
+    ("IN1", "масло (low-side)", "OUT1", "P0_0"),
+    ("IN2", "заряд (low-side)", "OUT2", "P0_1"),
+    ("IN3", "дальний свет (high)", "OUT3", "P0_2"),
+    ("IN4", "ближний свет (high)", "OUT4", "P0_3"),
+    ("IN5", "поворот L (high)", "OUT5", "P0_4"),
+    ("IN6", "поворот R (high)", "OUT6", "P0_5"),
+    ("IN7", "свечи накала (low)", "OUT7", "P0_6"),
+    ("IN8", "зажигание 15 (high)", "OUT8", "P0_7"),
+    ("IN9", "ручник (low)", "OUT9", "P1_0"),
+    ("IN10", "масло 1.8 бар (low, опц.)", "OUT10", "P1_1"),
+    ("IN11", "неисправность тормозов (low)", "OUT11", "P1_2"),
 ]
 for i, (a, b, c, d) in enumerate(rows):
     y = 1616 + i * 15
@@ -650,7 +652,7 @@ for i, (a, b, c, d) in enumerate(rows):
     text(300, y, c, cls="pin", size=8)
     text(348, y, d, cls="pin", size=8)
 text(60, 1800, "Выход оптрона active-low; внешние 10k pull-up на 3.3 В.", cls="note", size=8)
-text(60, 1816, "Если готовый модуль имеет pull-up на 5 В — убрать: 5 В на MCP нельзя.", cls="note", size=8, fill="#b71c1c")
+text(60, 1816, "Если готовый модуль имеет pull-up на 5 В — убрать: 5 В на AW9523B нельзя.", cls="note", size=8, fill="#b71c1c")
 text(60, 1832, "Q1/Q3 — фототранзисторы PC817 внутри OPT1; LED1/LED3 — входные светодиоды. Q2 — 2N2222 зуммера.", cls="note", size=8)
 text(60, 1848, "Оптроны разрывают сигнальные цепи; при общем GND buck полной гальванической изоляции нет.", cls="note", size=8)
 
@@ -669,10 +671,10 @@ notes = [
     ("A2_DIV/A2_FUEL", "R6/датчик/C6 → R7 → U2.A2"),
     ("A3_RPM", "U4.RPM_OUT/R12/C12/D5 → U2.A3"),
     ("GPIO6", "U5.ABS_OUT/R17/C16/D6 → U1.J2.3"),
-    ("GPB7", "U3.GPB7 → R18 → Q2.B"),
+    ("P1_7", "U3.P1_7 → R18 → Q2.B"),
     ("GPS_TX/RX", "J4.TX→U1.J3.4 (GPIO44); U1.J3.3→J4.RX; скорость/одометр"),
-    ("GPA0..7", "OUT1..8 опто → U3"),
-    ("GPB0..2", "OUT9..11 опто → U3"),
+    ("P0_0..7", "OUT1..8 опто → U3"),
+    ("P1_0..2", "OUT9..11 опто → U3"),
 ]
 for i, (n, d) in enumerate(notes):
     y = 1245 + i * 22
