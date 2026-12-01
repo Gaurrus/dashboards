@@ -565,139 +565,115 @@
 <rect x="1173.5" y="457.5" width="5" height="5" fill="#2e7d32"/>
 <text x="1183" y="464" class="net" font-size="9" text-anchor="start" fill="#2e7d32">A2_FUEL</text>
 <text x="940" y="545" class="note" font-size="8" text-anchor="start">R1/R2 = 100k/22k; D3 = 3.3 В; R4/R6 — pull-up датчиков.</text>
-<rect x="1700" y="100" width="440" height="540" rx="10" class="card" fill="#fff"/>
-<text x="1712" y="121" class="h" font-size="13" text-anchor="start" font-weight="700">U3 — MCP23017</text>
-<text x="1712" y="137" class="small" font-size="9" text-anchor="start">MCP23017-E/SP (DIP-28) или модуль, 0x21</text>
-<rect x="1780" y="160" width="280" height="440" rx="4" class="box" fill="#fff"/>
-<text x="1788" y="176" class="ref" font-size="12" text-anchor="start" font-weight="700">U3</text>
-<text x="1788" y="190" class="h" font-size="9" text-anchor="start">MCP23017</text>
-<line x1="1756" y1="218" x2="1780" y2="218" class="wire" stroke-width="1.6"/>
-<text x="1785" y="221" class="pin" font-size="8" text-anchor="start">9 VDD</text>
-<circle cx="1756" cy="218" r="2.2" class="pin"/>
-<line x1="1756" y1="250" x2="1780" y2="250" class="wire" stroke-width="1.6"/>
-<text x="1785" y="253" class="pin" font-size="8" text-anchor="start">10 VSS</text>
-<circle cx="1756" cy="250" r="2.2" class="pin"/>
-<line x1="1756" y1="282" x2="1780" y2="282" class="wire" stroke-width="1.6"/>
-<text x="1785" y="285" class="pin" font-size="8" text-anchor="start">12 SCL</text>
-<circle cx="1756" cy="282" r="2.2" class="pin"/>
-<line x1="1756" y1="314" x2="1780" y2="314" class="wire" stroke-width="1.6"/>
-<text x="1785" y="317" class="pin" font-size="8" text-anchor="start">13 SDA</text>
-<circle cx="1756" cy="314" r="2.2" class="pin"/>
-<line x1="1756" y1="346" x2="1780" y2="346" class="wire" stroke-width="1.6"/>
-<text x="1785" y="349" class="pin" font-size="8" text-anchor="start">15 A0</text>
-<circle cx="1756" cy="346" r="2.2" class="pin"/>
-<line x1="1756" y1="378" x2="1780" y2="378" class="wire" stroke-width="1.6"/>
-<text x="1785" y="381" class="pin" font-size="8" text-anchor="start">16 A1</text>
-<circle cx="1756" cy="378" r="2.2" class="pin"/>
-<line x1="1756" y1="410" x2="1780" y2="410" class="wire" stroke-width="1.6"/>
-<text x="1785" y="413" class="pin" font-size="8" text-anchor="start">17 A2</text>
-<circle cx="1756" cy="410" r="2.2" class="pin"/>
-<line x1="1756" y1="442" x2="1780" y2="442" class="wire" stroke-width="1.6"/>
-<text x="1785" y="445" class="pin" font-size="8" text-anchor="start">18 RESET</text>
-<circle cx="1756" cy="442" r="2.2" class="pin"/>
-<line x1="2060" y1="218" x2="2084" y2="218" class="wire" stroke-width="1.6"/>
-<text x="2055" y="221" class="pin" font-size="8" text-anchor="end">GPA0 21</text>
-<circle cx="2084" cy="218" r="2.2" class="pin"/>
-<line x1="2060" y1="250" x2="2084" y2="250" class="wire" stroke-width="1.6"/>
-<text x="2055" y="253" class="pin" font-size="8" text-anchor="end">GPA1 22</text>
-<circle cx="2084" cy="250" r="2.2" class="pin"/>
-<line x1="2060" y1="282" x2="2084" y2="282" class="wire" stroke-width="1.6"/>
-<text x="2055" y="285" class="pin" font-size="8" text-anchor="end">GPA2 23</text>
-<circle cx="2084" cy="282" r="2.2" class="pin"/>
+<rect x="1700" y="100" width="440" height="560" rx="10" class="card" fill="#fff"/>
+<text x="1712" y="121" class="h" font-size="13" text-anchor="start" font-weight="700">U3 — AW9523B</text>
+<text x="1712" y="137" class="small" font-size="9" text-anchor="start">16 I/O, I2C, 0x58; P0/P1</text>
+<rect x="1780" y="160" width="280" height="460" rx="4" class="box" fill="#fff"/>
+<text x="1788" y="180" class="ref" font-size="12" text-anchor="start" font-weight="700">U3</text>
+<text x="1788" y="194" class="h" font-size="9" text-anchor="start">AW9523B</text>
+<line x1="1756" y1="230" x2="1780" y2="230" class="wire" stroke-width="1.6"/>
+<text x="1785" y="233" class="pin" font-size="8" text-anchor="start">VDD</text>
+<rect x="1721.5" y="227.5" width="5" height="5" fill="#ef6c00"/>
+<text x="1717" y="234" class="net" font-size="9" text-anchor="end" fill="#ef6c00">3V3</text>
+<line x1="1756" y1="262" x2="1780" y2="262" class="wire" stroke-width="1.6"/>
+<text x="1785" y="265" class="pin" font-size="8" text-anchor="start">GND</text>
+<rect x="1721.5" y="259.5" width="5" height="5" fill="#263238"/>
+<text x="1717" y="266" class="net" font-size="9" text-anchor="end" fill="#263238">GND</text>
+<line x1="1756" y1="294" x2="1780" y2="294" class="wire" stroke-width="1.6"/>
+<text x="1785" y="297" class="pin" font-size="8" text-anchor="start">SDA</text>
+<rect x="1721.5" y="291.5" width="5" height="5" fill="#1565c0"/>
+<text x="1717" y="298" class="net" font-size="9" text-anchor="end" fill="#1565c0">SDA</text>
+<line x1="1756" y1="326" x2="1780" y2="326" class="wire" stroke-width="1.6"/>
+<text x="1785" y="329" class="pin" font-size="8" text-anchor="start">SCL</text>
+<rect x="1721.5" y="323.5" width="5" height="5" fill="#f9a825"/>
+<text x="1717" y="330" class="net" font-size="9" text-anchor="end" fill="#f9a825">SCL</text>
+<line x1="1756" y1="358" x2="1780" y2="358" class="wire" stroke-width="1.6"/>
+<text x="1785" y="361" class="pin" font-size="8" text-anchor="start">AD0</text>
+<rect x="1721.5" y="355.5" width="5" height="5" fill="#263238"/>
+<text x="1717" y="362" class="net" font-size="9" text-anchor="end" fill="#263238">GND</text>
+<line x1="1756" y1="390" x2="1780" y2="390" class="wire" stroke-width="1.6"/>
+<text x="1785" y="393" class="pin" font-size="8" text-anchor="start">AD1</text>
+<rect x="1721.5" y="387.5" width="5" height="5" fill="#263238"/>
+<text x="1717" y="394" class="net" font-size="9" text-anchor="end" fill="#263238">GND</text>
+<line x1="1756" y1="422" x2="1780" y2="422" class="wire" stroke-width="1.6"/>
+<text x="1785" y="425" class="pin" font-size="8" text-anchor="start">RST</text>
+<rect x="1721.5" y="419.5" width="5" height="5" fill="#ef6c00"/>
+<text x="1717" y="426" class="net" font-size="9" text-anchor="end" fill="#ef6c00">3V3</text>
+<line x1="1756" y1="454" x2="1780" y2="454" class="wire" stroke-width="1.6"/>
+<text x="1785" y="457" class="pin" font-size="8" text-anchor="start">INT</text>
+<rect x="1721.5" y="451.5" width="5" height="5" fill="#616161"/>
+<text x="1717" y="458" class="net" font-size="9" text-anchor="end" fill="#616161">NC</text>
+<line x1="2060" y1="210" x2="2084" y2="210" class="wire" stroke-width="1.6"/>
+<text x="2055" y="213" class="pin" font-size="8" text-anchor="end">P0_0</text>
+<rect x="2087.5" y="207.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="214" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P0_0</text>
+<line x1="2060" y1="236" x2="2084" y2="236" class="wire" stroke-width="1.6"/>
+<text x="2055" y="239" class="pin" font-size="8" text-anchor="end">P0_1</text>
+<rect x="2087.5" y="233.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="240" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P0_1</text>
+<line x1="2060" y1="262" x2="2084" y2="262" class="wire" stroke-width="1.6"/>
+<text x="2055" y="265" class="pin" font-size="8" text-anchor="end">P0_2</text>
+<rect x="2087.5" y="259.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="266" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P0_2</text>
+<line x1="2060" y1="288" x2="2084" y2="288" class="wire" stroke-width="1.6"/>
+<text x="2055" y="291" class="pin" font-size="8" text-anchor="end">P0_3</text>
+<rect x="2087.5" y="285.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="292" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P0_3</text>
 <line x1="2060" y1="314" x2="2084" y2="314" class="wire" stroke-width="1.6"/>
-<text x="2055" y="317" class="pin" font-size="8" text-anchor="end">GPA3 24</text>
-<circle cx="2084" cy="314" r="2.2" class="pin"/>
-<line x1="2060" y1="346" x2="2084" y2="346" class="wire" stroke-width="1.6"/>
-<text x="2055" y="349" class="pin" font-size="8" text-anchor="end">GPA4 25</text>
-<circle cx="2084" cy="346" r="2.2" class="pin"/>
-<line x1="2060" y1="378" x2="2084" y2="378" class="wire" stroke-width="1.6"/>
-<text x="2055" y="381" class="pin" font-size="8" text-anchor="end">GPA5 26</text>
-<circle cx="2084" cy="378" r="2.2" class="pin"/>
-<line x1="2060" y1="410" x2="2084" y2="410" class="wire" stroke-width="1.6"/>
-<text x="2055" y="413" class="pin" font-size="8" text-anchor="end">GPA6 27</text>
-<circle cx="2084" cy="410" r="2.2" class="pin"/>
-<line x1="2060" y1="442" x2="2084" y2="442" class="wire" stroke-width="1.6"/>
-<text x="2055" y="445" class="pin" font-size="8" text-anchor="end">GPA7 28</text>
-<circle cx="2084" cy="442" r="2.2" class="pin"/>
-<line x1="2060" y1="474" x2="2084" y2="474" class="wire" stroke-width="1.6"/>
-<text x="2055" y="477" class="pin" font-size="8" text-anchor="end">GPB0 1</text>
-<circle cx="2084" cy="474" r="2.2" class="pin"/>
-<line x1="2060" y1="506" x2="2084" y2="506" class="wire" stroke-width="1.6"/>
-<text x="2055" y="509" class="pin" font-size="8" text-anchor="end">GPB1 2</text>
-<circle cx="2084" cy="506" r="2.2" class="pin"/>
-<line x1="2060" y1="538" x2="2084" y2="538" class="wire" stroke-width="1.6"/>
-<text x="2055" y="541" class="pin" font-size="8" text-anchor="end">GPB2 3</text>
-<circle cx="2084" cy="538" r="2.2" class="pin"/>
-<line x1="2060" y1="570" x2="2084" y2="570" class="wire" stroke-width="1.6"/>
-<text x="2055" y="573" class="pin" font-size="8" text-anchor="end">GPB7 8</text>
-<circle cx="2084" cy="570" r="2.2" class="pin"/>
-<line x1="1756" y1="218" x2="1730" y2="218" class="wire" stroke-width="1.6"/>
-<rect x="1721.5" y="215.5" width="5" height="5" fill="#ef6c00"/>
-<text x="1717" y="222" class="net" font-size="9" text-anchor="end" fill="#ef6c00">3V3</text>
-<line x1="1756" y1="250" x2="1730" y2="250" class="wire" stroke-width="1.6"/>
-<rect x="1721.5" y="247.5" width="5" height="5" fill="#263238"/>
-<text x="1717" y="254" class="net" font-size="9" text-anchor="end" fill="#263238">GND</text>
-<line x1="1756" y1="282" x2="1730" y2="282" class="wire" stroke-width="1.6"/>
-<rect x="1721.5" y="279.5" width="5" height="5" fill="#f9a825"/>
-<text x="1717" y="286" class="net" font-size="9" text-anchor="end" fill="#f9a825">SCL</text>
-<line x1="1756" y1="314" x2="1730" y2="314" class="wire" stroke-width="1.6"/>
-<rect x="1721.5" y="311.5" width="5" height="5" fill="#1565c0"/>
-<text x="1717" y="318" class="net" font-size="9" text-anchor="end" fill="#1565c0">SDA</text>
-<line x1="1756" y1="346" x2="1730" y2="346" class="wire" stroke-width="1.6"/>
-<rect x="1721.5" y="343.5" width="5" height="5" fill="#ef6c00"/>
-<text x="1717" y="350" class="net" font-size="9" text-anchor="end" fill="#ef6c00">3V3</text>
-<line x1="1756" y1="378" x2="1730" y2="378" class="wire" stroke-width="1.6"/>
-<rect x="1721.5" y="375.5" width="5" height="5" fill="#263238"/>
-<text x="1717" y="382" class="net" font-size="9" text-anchor="end" fill="#263238">GND</text>
-<line x1="1756" y1="410" x2="1730" y2="410" class="wire" stroke-width="1.6"/>
-<rect x="1721.5" y="407.5" width="5" height="5" fill="#263238"/>
-<text x="1717" y="414" class="net" font-size="9" text-anchor="end" fill="#263238">GND</text>
-<line x1="1756" y1="442" x2="1730" y2="442" class="wire" stroke-width="1.6"/>
-<rect x="1721.5" y="439.5" width="5" height="5" fill="#ef6c00"/>
-<text x="1717" y="446" class="net" font-size="9" text-anchor="end" fill="#ef6c00">3V3</text>
-<line x1="2060" y1="218" x2="2088" y2="218" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="215.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="222" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPA0</text>
-<line x1="2060" y1="250" x2="2088" y2="250" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="247.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="254" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPA1</text>
-<line x1="2060" y1="282" x2="2088" y2="282" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="279.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="286" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPA2</text>
-<line x1="2060" y1="314" x2="2088" y2="314" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="311.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="318" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPA3</text>
-<line x1="2060" y1="346" x2="2088" y2="346" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="343.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="350" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPA4</text>
-<line x1="2060" y1="378" x2="2088" y2="378" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="375.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="382" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPA5</text>
-<line x1="2060" y1="410" x2="2088" y2="410" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="407.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="414" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPA6</text>
-<line x1="2060" y1="442" x2="2088" y2="442" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="439.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="446" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPA7</text>
-<line x1="2060" y1="474" x2="2088" y2="474" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="471.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="478" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPB0</text>
-<line x1="2060" y1="506" x2="2088" y2="506" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="503.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="510" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPB1</text>
-<line x1="2060" y1="538" x2="2088" y2="538" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="535.5" width="5" height="5" fill="#2e7d32"/>
-<text x="2101" y="542" class="net" font-size="9" text-anchor="start" fill="#2e7d32">GPB2</text>
-<line x1="2060" y1="570" x2="2088" y2="570" class="wire" stroke-width="1.6"/>
-<rect x="2091.5" y="567.5" width="5" height="5" fill="#0d47a1"/>
-<text x="2101" y="574" class="net" font-size="9" text-anchor="start" fill="#0d47a1">GPB7</text>
-<text x="1780" y="620" class="note" font-size="8" text-anchor="start">A0=1, A1=0, A2=0; RESET → 3V3. CH422G — 0x24.</text>
-<text x="1780" y="634" class="note" font-size="8" text-anchor="start">GPA0..7/GPB0..2 — входы оптронов; GPB3..6 — NC; GPB7 — зуммер.</text>
+<text x="2055" y="317" class="pin" font-size="8" text-anchor="end">P0_4</text>
+<rect x="2087.5" y="311.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="318" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P0_4</text>
+<line x1="2060" y1="340" x2="2084" y2="340" class="wire" stroke-width="1.6"/>
+<text x="2055" y="343" class="pin" font-size="8" text-anchor="end">P0_5</text>
+<rect x="2087.5" y="337.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="344" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P0_5</text>
+<line x1="2060" y1="366" x2="2084" y2="366" class="wire" stroke-width="1.6"/>
+<text x="2055" y="369" class="pin" font-size="8" text-anchor="end">P0_6</text>
+<rect x="2087.5" y="363.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="370" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P0_6</text>
+<line x1="2060" y1="392" x2="2084" y2="392" class="wire" stroke-width="1.6"/>
+<text x="2055" y="395" class="pin" font-size="8" text-anchor="end">P0_7</text>
+<rect x="2087.5" y="389.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="396" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P0_7</text>
+<line x1="2060" y1="418" x2="2084" y2="418" class="wire" stroke-width="1.6"/>
+<text x="2055" y="421" class="pin" font-size="8" text-anchor="end">P1_0</text>
+<rect x="2087.5" y="415.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="422" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P1_0</text>
+<line x1="2060" y1="444" x2="2084" y2="444" class="wire" stroke-width="1.6"/>
+<text x="2055" y="447" class="pin" font-size="8" text-anchor="end">P1_1</text>
+<rect x="2087.5" y="441.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="448" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P1_1</text>
+<line x1="2060" y1="470" x2="2084" y2="470" class="wire" stroke-width="1.6"/>
+<text x="2055" y="473" class="pin" font-size="8" text-anchor="end">P1_2</text>
+<rect x="2087.5" y="467.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="474" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P1_2</text>
+<line x1="2060" y1="496" x2="2084" y2="496" class="wire" stroke-width="1.6"/>
+<text x="2055" y="499" class="pin" font-size="8" text-anchor="end">P1_3</text>
+<rect x="2087.5" y="493.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="500" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P1_3</text>
+<line x1="2060" y1="522" x2="2084" y2="522" class="wire" stroke-width="1.6"/>
+<text x="2055" y="525" class="pin" font-size="8" text-anchor="end">P1_4</text>
+<rect x="2087.5" y="519.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="526" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P1_4</text>
+<line x1="2060" y1="548" x2="2084" y2="548" class="wire" stroke-width="1.6"/>
+<text x="2055" y="551" class="pin" font-size="8" text-anchor="end">P1_5</text>
+<rect x="2087.5" y="545.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="552" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P1_5</text>
+<line x1="2060" y1="574" x2="2084" y2="574" class="wire" stroke-width="1.6"/>
+<text x="2055" y="577" class="pin" font-size="8" text-anchor="end">P1_6</text>
+<rect x="2087.5" y="571.5" width="5" height="5" fill="#2e7d32"/>
+<text x="2097" y="578" class="net" font-size="9" text-anchor="start" fill="#2e7d32">P1_6</text>
+<line x1="2060" y1="600" x2="2084" y2="600" class="wire" stroke-width="1.6"/>
+<text x="2055" y="603" class="pin" font-size="8" text-anchor="end">P1_7</text>
+<rect x="2087.5" y="597.5" width="5" height="5" fill="#0d47a1"/>
+<text x="2097" y="604" class="net" font-size="9" text-anchor="start" fill="#0d47a1">P1_7</text>
+<text x="1788" y="630" class="note" font-size="8" text-anchor="start">AD0=AD1=0 (A0/A1) → 0x58; INT не используется.</text>
+<text x="1788" y="644" class="note" font-size="8" text-anchor="start">P0_0..7 + P1_0..2 — оптроны; P1_7 — зуммер; P1_3..6 — резерв.</text>
 <rect x="1700" y="680" width="440" height="230" rx="10" class="card" fill="#fff"/>
 <text x="1712" y="701" class="h" font-size="13" text-anchor="start" font-weight="700">BZ1 — зуммер (опционально)</text>
-<text x="1712" y="717" class="small" font-size="9" text-anchor="start">GPB7 → NPN</text>
+<text x="1712" y="717" class="small" font-size="9" text-anchor="start">P1_7 → NPN</text>
 <rect x="1757.5" y="737.5" width="5" height="5" fill="#0d47a1"/>
-<text x="1767" y="744" class="net" font-size="9" text-anchor="start" fill="#0d47a1">GPB7</text>
+<text x="1767" y="744" class="net" font-size="9" text-anchor="start" fill="#0d47a1">P1_7</text>
 <line x1="1796" y1="736" x2="1820" y2="736" class="wire" stroke-width="1.6"/>
 <rect x="1823" y="728" width="34" height="16" rx="0" class="comp" fill="#fff"/>
 <text x="1823" y="723" class="ref" font-size="9" text-anchor="start">R18</text>
@@ -1278,49 +1254,49 @@
 <text x="62" y="1616" class="pin" font-size="8" text-anchor="start">IN1</text>
 <text x="108" y="1616" class="small" font-size="8" text-anchor="start">масло (low-side)</text>
 <text x="300" y="1616" class="pin" font-size="8" text-anchor="start">OUT1</text>
-<text x="348" y="1616" class="pin" font-size="8" text-anchor="start">GPA0</text>
+<text x="348" y="1616" class="pin" font-size="8" text-anchor="start">P0_0</text>
 <text x="62" y="1631" class="pin" font-size="8" text-anchor="start">IN2</text>
 <text x="108" y="1631" class="small" font-size="8" text-anchor="start">заряд (low-side)</text>
 <text x="300" y="1631" class="pin" font-size="8" text-anchor="start">OUT2</text>
-<text x="348" y="1631" class="pin" font-size="8" text-anchor="start">GPA1</text>
+<text x="348" y="1631" class="pin" font-size="8" text-anchor="start">P0_1</text>
 <text x="62" y="1646" class="pin" font-size="8" text-anchor="start">IN3</text>
 <text x="108" y="1646" class="small" font-size="8" text-anchor="start">дальний свет (high)</text>
 <text x="300" y="1646" class="pin" font-size="8" text-anchor="start">OUT3</text>
-<text x="348" y="1646" class="pin" font-size="8" text-anchor="start">GPA2</text>
+<text x="348" y="1646" class="pin" font-size="8" text-anchor="start">P0_2</text>
 <text x="62" y="1661" class="pin" font-size="8" text-anchor="start">IN4</text>
 <text x="108" y="1661" class="small" font-size="8" text-anchor="start">ближний свет (high)</text>
 <text x="300" y="1661" class="pin" font-size="8" text-anchor="start">OUT4</text>
-<text x="348" y="1661" class="pin" font-size="8" text-anchor="start">GPA3</text>
+<text x="348" y="1661" class="pin" font-size="8" text-anchor="start">P0_3</text>
 <text x="62" y="1676" class="pin" font-size="8" text-anchor="start">IN5</text>
 <text x="108" y="1676" class="small" font-size="8" text-anchor="start">поворот L (high)</text>
 <text x="300" y="1676" class="pin" font-size="8" text-anchor="start">OUT5</text>
-<text x="348" y="1676" class="pin" font-size="8" text-anchor="start">GPA4</text>
+<text x="348" y="1676" class="pin" font-size="8" text-anchor="start">P0_4</text>
 <text x="62" y="1691" class="pin" font-size="8" text-anchor="start">IN6</text>
 <text x="108" y="1691" class="small" font-size="8" text-anchor="start">поворот R (high)</text>
 <text x="300" y="1691" class="pin" font-size="8" text-anchor="start">OUT6</text>
-<text x="348" y="1691" class="pin" font-size="8" text-anchor="start">GPA5</text>
+<text x="348" y="1691" class="pin" font-size="8" text-anchor="start">P0_5</text>
 <text x="62" y="1706" class="pin" font-size="8" text-anchor="start">IN7</text>
 <text x="108" y="1706" class="small" font-size="8" text-anchor="start">свечи накала (low)</text>
 <text x="300" y="1706" class="pin" font-size="8" text-anchor="start">OUT7</text>
-<text x="348" y="1706" class="pin" font-size="8" text-anchor="start">GPA6</text>
+<text x="348" y="1706" class="pin" font-size="8" text-anchor="start">P0_6</text>
 <text x="62" y="1721" class="pin" font-size="8" text-anchor="start">IN8</text>
 <text x="108" y="1721" class="small" font-size="8" text-anchor="start">зажигание 15 (high)</text>
 <text x="300" y="1721" class="pin" font-size="8" text-anchor="start">OUT8</text>
-<text x="348" y="1721" class="pin" font-size="8" text-anchor="start">GPA7</text>
+<text x="348" y="1721" class="pin" font-size="8" text-anchor="start">P0_7</text>
 <text x="62" y="1736" class="pin" font-size="8" text-anchor="start">IN9</text>
 <text x="108" y="1736" class="small" font-size="8" text-anchor="start">ручник (low)</text>
 <text x="300" y="1736" class="pin" font-size="8" text-anchor="start">OUT9</text>
-<text x="348" y="1736" class="pin" font-size="8" text-anchor="start">GPB0</text>
+<text x="348" y="1736" class="pin" font-size="8" text-anchor="start">P1_0</text>
 <text x="62" y="1751" class="pin" font-size="8" text-anchor="start">IN10</text>
 <text x="108" y="1751" class="small" font-size="8" text-anchor="start">масло 1.8 бар (low, опц.)</text>
 <text x="300" y="1751" class="pin" font-size="8" text-anchor="start">OUT10</text>
-<text x="348" y="1751" class="pin" font-size="8" text-anchor="start">GPB1</text>
+<text x="348" y="1751" class="pin" font-size="8" text-anchor="start">P1_1</text>
 <text x="62" y="1766" class="pin" font-size="8" text-anchor="start">IN11</text>
 <text x="108" y="1766" class="small" font-size="8" text-anchor="start">неисправность тормозов (low)</text>
 <text x="300" y="1766" class="pin" font-size="8" text-anchor="start">OUT11</text>
-<text x="348" y="1766" class="pin" font-size="8" text-anchor="start">GPB2</text>
+<text x="348" y="1766" class="pin" font-size="8" text-anchor="start">P1_2</text>
 <text x="60" y="1800" class="note" font-size="8" text-anchor="start">Выход оптрона active-low; внешние 10k pull-up на 3.3 В.</text>
-<text x="60" y="1816" class="note" font-size="8" text-anchor="start" fill="#b71c1c">Если готовый модуль имеет pull-up на 5 В — убрать: 5 В на MCP нельзя.</text>
+<text x="60" y="1816" class="note" font-size="8" text-anchor="start" fill="#b71c1c">Если готовый модуль имеет pull-up на 5 В — убрать: 5 В на AW9523B нельзя.</text>
 <text x="60" y="1832" class="note" font-size="8" text-anchor="start">Q1/Q3 — фототранзисторы PC817 внутри OPT1; LED1/LED3 — входные светодиоды. Q2 — 2N2222 зуммера.</text>
 <text x="60" y="1848" class="note" font-size="8" text-anchor="start">Оптроны разрывают сигнальные цепи; при общем GND buck полной гальванической изоляции нет.</text>
 <rect x="1560" y="1200" width="800" height="660" rx="10" class="card" fill="#fff"/>
@@ -1350,13 +1326,13 @@
 <text x="1680" y="1465" class="small" font-size="8" text-anchor="start">U4.RPM_OUT/R12/C12/D5 → U2.A3</text>
 <text x="1580" y="1487" class="pin" font-size="8" text-anchor="start" fill="#0d47a1">GPIO6</text>
 <text x="1680" y="1487" class="small" font-size="8" text-anchor="start">U5.ABS_OUT/R17/C16/D6 → U1.J2.3</text>
-<text x="1580" y="1509" class="pin" font-size="8" text-anchor="start" fill="#0d47a1">GPB7</text>
-<text x="1680" y="1509" class="small" font-size="8" text-anchor="start">U3.GPB7 → R18 → Q2.B</text>
+<text x="1580" y="1509" class="pin" font-size="8" text-anchor="start" fill="#0d47a1">P1_7</text>
+<text x="1680" y="1509" class="small" font-size="8" text-anchor="start">U3.P1_7 → R18 → Q2.B</text>
 <text x="1580" y="1531" class="pin" font-size="8" text-anchor="start" fill="#0d47a1">GPS_TX/RX</text>
 <text x="1680" y="1531" class="small" font-size="8" text-anchor="start">J4.TX→U1.J3.4 (GPIO44); U1.J3.3→J4.RX; скорость/одометр</text>
-<text x="1580" y="1553" class="pin" font-size="8" text-anchor="start" fill="#0d47a1">GPA0..7</text>
+<text x="1580" y="1553" class="pin" font-size="8" text-anchor="start" fill="#0d47a1">P0_0..7</text>
 <text x="1680" y="1553" class="small" font-size="8" text-anchor="start">OUT1..8 опто → U3</text>
-<text x="1580" y="1575" class="pin" font-size="8" text-anchor="start" fill="#0d47a1">GPB0..2</text>
+<text x="1580" y="1575" class="pin" font-size="8" text-anchor="start" fill="#0d47a1">P1_0..2</text>
 <text x="1680" y="1575" class="small" font-size="8" text-anchor="start">OUT9..11 опто → U3</text>
 <text x="1580" y="1620" class="h" font-size="10" text-anchor="start" font-weight="700">Правила:</text>
 <text x="1580" y="1642" class="small" font-size="8" text-anchor="start">1. 12 В — только через предохранитель и оптрон; не заводить на GPIO.</text>
