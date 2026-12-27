@@ -64,6 +64,18 @@ constexpr float R_REF_FUEL = 150.0f;    // ohm, pull-up to excitation
 constexpr float R_BAT_TOP    = 100000.0f;
 constexpr float R_BAT_BOTTOM = 22000.0f;
 
+// Excitation rail feeding the resistive coolant/fuel senders (3.3 V).
+constexpr float ADC_EXCITATION_V = 3.3f;
+
+// LM2917 frequency-to-voltage output on ADS1115 A3:
+// Vout = f_in * Vcc * R1 * C1, with Vcc = 7.56 V (internal zener),
+// R1 = 100k, C1 = 3.3 nF.
+constexpr float RPM_FV_VOLTS_PER_HZ = 0.0024948f;
+// W-terminal frequency per engine RPM: alternator pole pairs * pulley ratio / 60.
+// Default: 6 pole pairs * 2.2 pulley ratio / 60 = 0.22 Hz/RPM.
+// Verify/calibrate against a known RPM.
+constexpr float RPM_FV_HZ_PER_RPM = 0.22f;
+
 // true  -> air-cooled engine, CHT sender curve
 // false -> waterboxer, coolant NTC curve
 constexpr bool TEMP_USE_CHT = false;

@@ -11,7 +11,10 @@
 #include <lvgl.h>
 #include <stdio.h>
 
+#include "ads1115.h"
 #include "aw9523b.h"
+#include "calibration.h"
+#include "config.h"
 #include "demo_values.h"
 #include "gps_speed.h"
 #include "lvgl_v8_port.h"
@@ -28,6 +31,7 @@ constexpr uint32_t INPUT_UPDATE_MS = 25;
 constexpr uint32_t SLEEP_POLL_MS = 100;
 constexpr uint64_t SLEEP_POLL_US = (uint64_t)SLEEP_POLL_MS * 1000ULL;
 constexpr int LCD_RST_EXPANDER_PIN = 3;  // CH422G IO3, active-low reset
+constexpr uint32_t ADC_CONVERSION_MS = 12;  // 128 SPS (~8 ms) + margin
 
 // NEO-6M on the UART2 header. The board slide switch must route UART0
 // (GPIO43/44) to this header, so debug logs go to native USB CDC instead.
@@ -44,6 +48,22 @@ bool gBuzzerOn = false;
 uint32_t gLastBeepMs = 0;
 GpsSpeed gGps;
 Aw9523b gIo;
+Ads1115 gAdc;
+bool gAdcPresent = false;
+bool gAdcConverting = false;
+uint8_t gAdcConvertingChannel = 0;
+uint8_t gAdcNextChannel = 0;
+uint32_t gAdcStartMs = 0;
+float gAdcVolts[Ads1115::kChannelCount] = {};
+bool gAdcReadOk[Ads1115::kChannelCount] = {};
+float gAdcBatteryV = 0.0f;
+bool gAdcBatteryValid = false;
+float gAdcCoolantC = 0.0f;
+bool gAdcCoolantValid = false;
+float gAdcFuelPct = 0.0f;
+bool gAdcFuelValid = false;
+float gAdcRpm = 0.0f;
+bool gAdcRpmValid = false;
 Board* gBoard = nullptr;
 Backlight* gBacklight = nullptr;
 bool gSleeping = false;
@@ -66,6 +86,144 @@ void applyIoInputs(Values& v, uint16_t io) {
   // bit 9 = oil pressure 1.8 bar (not shown in the UI yet)
   v.brakeFault = (io & (1u << 10)) == 0;
   v.fogLight = false;  // no fog-light input on the 11-channel opto board
+}
+
+void invalidateAdcChannel(uint8_t channel) {
+  switch (channel) {
+    case 0:
+      gAdcBatteryV = 0.0f;
+      gAdcBatteryValid = false;
+      break;
+    case 1:
+      gAdcCoolantC = 0.0f;
+      gAdcCoolantValid = false;
+      break;
+    case 2:
+      gAdcFuelPct = 0.0f;
+      gAdcFuelValid = false;
+      break;
+    case 3:
+      gAdcRpm = 0.0f;
+      gAdcRpmValid = false;
+      break;
+    default:
+      break;
+  }
+}
+
+void applyAdcChannel(uint8_t channel, float volts) {
+  gAdcVolts[channel] = volts;
+  gAdcReadOk[channel] = true;
+
+  switch (channel) {
+    case 0: {  // Battery divider 100k / 22k.
+      const float batteryV =
+          volts * (cfg::R_BAT_TOP + cfg::R_BAT_BOTTOM) / cfg::R_BAT_BOTTOM;
+      gAdcBatteryValid = batteryV > 6.0f && batteryV < 20.0f;
+      gAdcBatteryV = gAdcBatteryValid ? batteryV : 0.0f;
+      break;
+    }
+    case 1: {  // Coolant / CHT sender with 2.2k pull-up.
+      const float resistance = calib::resistanceFromDivider(
+          volts, cfg::ADC_EXCITATION_V, cfg::R_REF_TEMP);
+      if (resistance > 20.0f && resistance < 100000.0f) {
+        gAdcCoolantC = calib::temperatureC(resistance);
+        gAdcCoolantValid = true;
+      } else {
+        gAdcCoolantC = 0.0f;
+        gAdcCoolantValid = false;
+      }
+      break;
+    }
+    case 2: {  // Fuel sender with 150R pull-up.
+      const float resistance = calib::resistanceFromDivider(
+          volts, cfg::ADC_EXCITATION_V, cfg::R_REF_FUEL);
+      if (resistance > 2.0f && resistance < 1000.0f) {
+        float pct = calib::fuelPercent(resistance);
+        if (pct < 0.0f) {
+          pct = 0.0f;
+        } else if (pct > 100.0f) {
+          pct = 100.0f;
+        }
+        gAdcFuelPct = pct;
+        gAdcFuelValid = true;
+      } else {
+        gAdcFuelPct = 0.0f;
+        gAdcFuelValid = false;
+      }
+      break;
+    }
+    case 3: {  // LM2917 F/V output -> engine RPM.
+      const float v = volts < 0.0f ? 0.0f : volts;
+      const float rpm =
+          v / (cfg::RPM_FV_VOLTS_PER_HZ * cfg::RPM_FV_HZ_PER_RPM);
+      if (rpm >= 0.0f && rpm <= 8000.0f) {
+        gAdcRpm = rpm;
+        gAdcRpmValid = true;
+      } else {
+        gAdcRpm = 0.0f;
+        gAdcRpmValid = false;
+      }
+      break;
+    }
+    default:
+      break;
+  }
+}
+
+// Non-blocking round-robin ADC poll: one conversion completes every UI tick
+// (~25 ms), so all four channels refresh every ~100 ms without blocking LVGL.
+void pollAdc(uint32_t now) {
+  if (!gAdcPresent) {
+    return;
+  }
+
+  if (gAdcConverting) {
+    if (now - gAdcStartMs < ADC_CONVERSION_MS) {
+      return;
+    }
+    float volts = 0.0f;
+    const uint8_t channel = gAdcConvertingChannel;
+    if (gAdc.readResult(volts)) {
+      applyAdcChannel(channel, volts);
+    } else {
+      gAdcReadOk[channel] = false;
+      gAdcVolts[channel] = 0.0f;
+      invalidateAdcChannel(channel);
+    }
+    gAdcConverting = false;
+  }
+
+  if (!gAdcConverting) {
+    const uint8_t channel = gAdcNextChannel;
+    if (gAdc.startSingleEnded(channel)) {
+      gAdcConverting = true;
+      gAdcConvertingChannel = channel;
+      gAdcStartMs = now;
+      gAdcNextChannel = (channel + 1) % Ads1115::kChannelCount;
+    } else {
+      gAdcReadOk[channel] = false;
+      gAdcVolts[channel] = 0.0f;
+      invalidateAdcChannel(channel);
+      gAdcNextChannel = (channel + 1) % Ads1115::kChannelCount;
+    }
+  }
+}
+
+void applyAdcValues(Values& v) {
+  if (!gAdcPresent) {
+    return;
+  }
+  v.rpm = gAdcRpm;
+  v.rpmValid = gAdcRpmValid;
+  v.coolantC = gAdcCoolantC;
+  v.coolantValid = gAdcCoolantValid;
+  v.fuelPct = gAdcFuelPct;
+  v.fuelValid = gAdcFuelValid;
+  v.batteryV = gAdcBatteryV;
+  v.batteryValid = gAdcBatteryValid;
+  v.tempWarning = v.coolantValid && v.coolantC >= cfg::TEMP_WARN_C;
+  v.fuelWarning = v.fuelValid && v.fuelPct <= cfg::FUEL_WARN_PCT;
 }
 
 void saveClock() {
@@ -147,6 +305,38 @@ void handleSerial() {
               (io & (1u << 6)) == 0, (io & (1u << 7)) == 0,
               (io & (1u << 8)) == 0, (io & (1u << 10)) == 0);
         }
+      } else if (gSerialLine == "adc") {
+        lvgl_port_lock(-1);
+        const bool present = gAdcPresent;
+        const uint8_t address = gAdc.address();
+        float volts[Ads1115::kChannelCount];
+        bool ok[Ads1115::kChannelCount];
+        for (uint8_t i = 0; i < Ads1115::kChannelCount; ++i) {
+          volts[i] = gAdcVolts[i];
+          ok[i] = gAdcReadOk[i];
+        }
+        const float batteryV = gAdcBatteryV;
+        const bool batteryValid = gAdcBatteryValid;
+        const float coolantC = gAdcCoolantC;
+        const bool coolantValid = gAdcCoolantValid;
+        const float fuelPct = gAdcFuelPct;
+        const bool fuelValid = gAdcFuelValid;
+        const float rpm = gAdcRpm;
+        const bool rpmValid = gAdcRpmValid;
+        lvgl_port_unlock();
+        Serial.printf("ADS1115: %s at 0x%02X\n",
+                      present ? "found" : "not found", address);
+        if (present) {
+          Serial.printf(
+              "  A0=%.4fV A1=%.4fV A2=%.4fV A3=%.4fV ok=%d%d%d%d\n",
+              volts[0], volts[1], volts[2], volts[3], ok[0], ok[1], ok[2],
+              ok[3]);
+          Serial.printf(
+              "  battery=%.1fV(%d) coolant=%.1fC(%d) fuel=%.0f%%(%d) "
+              "rpm=%.0f(%d)\n",
+              batteryV, batteryValid, coolantC, coolantValid, fuelPct,
+              fuelValid, rpm, rpmValid);
+        }
       }
       gSerialLine = "";
     } else if (gSerialLine.length() < 32) {
@@ -173,6 +363,11 @@ void updateCb(lv_timer_t* /*timer*/) {
       gOdometerKm += v.speedKmh * dt / 3600.0f;
     }
     v.odometerKm = gOdometerKm;
+
+    if (gAdcPresent) {
+      pollAdc(now);
+      applyAdcValues(v);
+    }
 
     if (gIoPresent) {
       uint16_t io = 0;
@@ -318,6 +513,9 @@ void setup() {
   gIoPresent = gIo.begin();
   Serial.printf("AW9523B: %s at 0x%02X\n",
                 gIoPresent ? "found" : "not found", gIo.address());
+  gAdcPresent = gAdc.begin();
+  Serial.printf("ADS1115: %s at 0x%02X\n",
+                gAdcPresent ? "found" : "not found", gAdc.address());
 
   Serial.println("Initializing LVGL");
   lvgl_port_init(board->getLCD(), board->getTouch());
@@ -344,7 +542,7 @@ void setup() {
   gLastClockSaveMs = millis();
   Serial.printf("Odometer: %.1f km\n", gOdometerKm);
   Serial.println("Speed: NEO-6M GPS on UART2 (GPIO44 RX / GPIO43 TX, 9600)");
-  Serial.println("Commands: 'gps' status, 'io' inputs, 'demo [on|off]' bench mode, 'time HH:MM[:SS]'");
+  Serial.println("Commands: 'gps' status, 'io' inputs, 'adc' sensors, 'demo [on|off]' bench mode, 'time HH:MM[:SS]'");
 }
 
 void loop() {
