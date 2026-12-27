@@ -21,6 +21,8 @@ static SemaphoreHandle_t lvgl_mux = nullptr;                  // LVGL mutex
 static TaskHandle_t lvgl_task_handle = nullptr;
 static esp_timer_handle_t lvgl_tick_timer = NULL;
 static void *lvgl_buf[LVGL_PORT_BUFFER_NUM_MAX] = {};
+static bool lvgl_suspended = false;
+static int64_t lvgl_suspend_time_us = 0;
 
 #if LVGL_PORT_ROTATION_DEGREE != 0
 static void *get_next_frame_buffer(LCD *lcd)
@@ -841,6 +843,69 @@ bool lvgl_port_unlock(void)
 
     xSemaphoreGiveRecursive(lvgl_mux);
 
+    return true;
+}
+
+bool lvgl_port_suspend(void)
+{
+    ESP_UTILS_CHECK_NULL_RETURN(lvgl_mux, false, "LVGL mutex is not initialized");
+
+    if (!lvgl_port_lock(-1)) {
+        return false;
+    }
+    if (!lvgl_suspended) {
+#if !LV_TICK_CUSTOM
+        if (lvgl_tick_timer != nullptr) {
+            esp_timer_stop(lvgl_tick_timer);
+        }
+#endif
+        lvgl_suspend_time_us = esp_timer_get_time();
+        lvgl_suspended = true;
+        if (lvgl_task_handle != nullptr) {
+            vTaskSuspend(lvgl_task_handle);
+        }
+    }
+    lvgl_port_unlock();
+    return true;
+}
+
+void lvgl_port_sync_tick(void)
+{
+    if (!lvgl_suspended) {
+        return;
+    }
+    const int64_t now = esp_timer_get_time();
+    const int64_t delta = now - lvgl_suspend_time_us;
+    if (delta <= 0) {
+        return;
+    }
+    lvgl_suspend_time_us = now;
+    const uint64_t elapsed_ms = static_cast<uint64_t>(delta) / 1000ULL;
+    if (elapsed_ms > 0) {
+        lv_tick_inc(static_cast<uint32_t>(elapsed_ms));
+    }
+}
+
+bool lvgl_port_resume(void)
+{
+    ESP_UTILS_CHECK_NULL_RETURN(lvgl_mux, false, "LVGL mutex is not initialized");
+
+    if (!lvgl_port_lock(-1)) {
+        return false;
+    }
+    if (lvgl_suspended) {
+        lvgl_port_sync_tick();
+#if !LV_TICK_CUSTOM
+        if (lvgl_tick_timer != nullptr) {
+            esp_timer_start_periodic(lvgl_tick_timer, LVGL_PORT_TICK_PERIOD_MS * 1000);
+        }
+#endif
+        lvgl_suspended = false;
+        if (lvgl_task_handle != nullptr) {
+            vTaskResume(lvgl_task_handle);
+        }
+    }
+    lvgl_port_unlock();
     return true;
 }
 

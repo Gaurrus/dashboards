@@ -19,6 +19,7 @@ lv_obj_t* g_byeContent = nullptr;
 bool g_ignitionOff = false;
 bool g_byeFadingOut = false;
 uint32_t g_ignitionOffMs = 0;
+uint32_t g_fadeOutStartMs = 0;
 
 
 void byeContentOpaAnimCb(void* var, int32_t value) {
@@ -114,6 +115,7 @@ bool byeUpdate(bool ignitionOn) {
     } else if (!g_byeFadingOut &&
                lv_tick_elaps(g_ignitionOffMs) >= BYE_HOLD_MS) {
       g_byeFadingOut = true;
+      g_fadeOutStartMs = lv_tick_get();
       lv_anim_t anim;
       lv_anim_init(&anim);
       lv_anim_set_var(&anim, g_byeContent);
@@ -133,6 +135,11 @@ bool byeUpdate(bool ignitionOn) {
 
 bool byeActive() {
   return g_ignitionOff;
+}
+
+bool byeSleepReady() {
+  return g_ignitionOff && g_byeFadingOut &&
+         lv_tick_elaps(g_fadeOutStartMs) >= BYE_FADE_OUT_MS;
 }
 
 }  // namespace internal

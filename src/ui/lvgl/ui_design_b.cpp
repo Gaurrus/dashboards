@@ -94,6 +94,8 @@ lv_obj_t* g_iconLowBeam = nullptr;
 lv_obj_t* g_iconBeam = nullptr;
 lv_obj_t* g_turnLeft = nullptr;
 lv_obj_t* g_turnRight = nullptr;
+TurnBlink g_turnLeftBlink;
+TurnBlink g_turnRightBlink;
 
 constexpr int kMaxArcTicks = 64;
 lv_point_t g_arcTickPoints[kMaxArcTicks][2];
@@ -713,9 +715,8 @@ void updateLamps(const Values& v) {
 }
 
 void updateTurns(const Values& v) {
-  const bool blinkOn = ((lv_tick_get() / 350U) & 1U) == 0U;
-  const bool leftOn = v.turnLeft && blinkOn;
-  const bool rightOn = v.turnRight && blinkOn;
+  const bool leftOn = g_turnLeftBlink.update(v.turnLeft);
+  const bool rightOn = g_turnRightBlink.update(v.turnRight);
   if (leftOn) {
     lv_obj_clear_flag(g_turnLeft, LV_OBJ_FLAG_HIDDEN);
   } else {

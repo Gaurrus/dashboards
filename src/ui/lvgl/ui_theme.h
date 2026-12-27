@@ -61,6 +61,32 @@ inline uint32_t rpmColor(float value) {
   return lerpColor(COL_ORANGE, COL_RED, (value - 4000.0f) / 500.0f);
 }
 
+// Turn-signal blink with an immediate first "on" edge. A fixed global phase
+// ((tick / 350) & 1) would keep the arrow dark for up to 350 ms after the
+// optocoupler signal appears; restarting the phase on each rising edge makes
+// the indicator react on the next UI update.
+constexpr uint32_t kTurnBlinkHalfPeriodMs = 350;
+
+struct TurnBlink {
+  bool prevActive = false;
+  uint32_t startMs = 0;
+
+  bool update(bool active, bool forceOn = false) {
+    const uint32_t now = lv_tick_get();
+    if (active && !prevActive) {
+      startMs = now;
+    }
+    prevActive = active;
+    if (!active) {
+      return false;
+    }
+    if (forceOn) {
+      return true;
+    }
+    return (((now - startMs) / kTurnBlinkHalfPeriodMs) & 1U) == 0U;
+  }
+};
+
 inline lv_obj_t* makeLabel(lv_obj_t* parent, const char* text, const lv_font_t* font,
                            uint32_t color) {
   lv_obj_t* label = lv_label_create(parent);

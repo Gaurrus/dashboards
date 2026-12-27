@@ -169,6 +169,28 @@ bool lvgl_port_lock(int timeout_ms);
  */
 bool lvgl_port_unlock(void);
 
+/**
+ * @brief Suspend the LVGL task and its 2 ms tick timer for light sleep.
+ *
+ * Call `lvgl_port_resume()` after waking up. While suspended, LVGL APIs may
+ * still be used after taking `lvgl_port_lock()` (for example to redraw the
+ * screen before turning the backlight back on).
+ */
+bool lvgl_port_suspend(void);
+
+/**
+ * @brief Account for the time spent suspended in the LVGL tick counter.
+ *
+ * Call between `lvgl_port_suspend()` and `lvgl_port_resume()` before using
+ * time-dependent LVGL functions such as the clock.
+ */
+void lvgl_port_sync_tick(void);
+
+/**
+ * @brief Resume the LVGL task and restart its tick timer.
+ */
+bool lvgl_port_resume(void);
+
 #ifdef __cplusplus
 }
 #endif

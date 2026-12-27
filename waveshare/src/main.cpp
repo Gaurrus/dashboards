@@ -7,6 +7,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <esp_display_panel.hpp>
+#include <esp_sleep.h>
 #include <lvgl.h>
 #include <stdio.h>
 
@@ -23,6 +24,10 @@ using namespace esp_panel::board;
 namespace {
 
 constexpr uint32_t CLOCK_SAVE_MS = 10UL * 60UL * 1000UL;
+constexpr uint32_t INPUT_UPDATE_MS = 25;
+constexpr uint32_t SLEEP_POLL_MS = 100;
+constexpr uint64_t SLEEP_POLL_US = (uint64_t)SLEEP_POLL_MS * 1000ULL;
+constexpr int LCD_RST_EXPANDER_PIN = 3;  // CH422G IO3, active-low reset
 
 // NEO-6M on the UART2 header. The board slide switch must route UART0
 // (GPIO43/44) to this header, so debug logs go to native USB CDC instead.
@@ -39,6 +44,9 @@ bool gBuzzerOn = false;
 uint32_t gLastBeepMs = 0;
 GpsSpeed gGps;
 Aw9523b gIo;
+Board* gBoard = nullptr;
+Backlight* gBacklight = nullptr;
+bool gSleeping = false;
 Preferences gPrefs;
 String gSerialLine;
 uint32_t gLastClockSaveMs = 0;
@@ -191,6 +199,91 @@ void updateCb(lv_timer_t* /*timer*/) {
   ui::update(v);
 }
 
+bool readIgnitionOn() {
+  if (!gIoPresent) {
+    return true;
+  }
+  uint16_t io = 0;
+  if (!gIo.readInputs(io)) {
+    return false;
+  }
+  return (io & (1u << 7)) == 0;
+}
+
+void setLcdReset(bool high) {
+  if (gBoard == nullptr) {
+    return;
+  }
+  auto expander = gBoard->getIO_Expander();
+  if (expander == nullptr) {
+    return;
+  }
+  auto base = expander->getBase();
+  if (base == nullptr) {
+    return;
+  }
+  base->digitalWrite(LCD_RST_EXPANDER_PIN, high ? 1 : 0);
+}
+
+void resetLcdPanel() {
+  setLcdReset(false);
+  vTaskDelay(pdMS_TO_TICKS(10));
+  setLcdReset(true);
+  vTaskDelay(pdMS_TO_TICKS(100));
+}
+
+void enterSleep() {
+  if (gDemoMode || !gIoPresent || readIgnitionOn()) {
+    return;
+  }
+
+  Serial.println("Sleep: ignition off, backlight off, light sleep polling");
+  if (gBacklight != nullptr) {
+    gBacklight->off();
+  }
+  if (!lvgl_port_suspend()) {
+    if (gBacklight != nullptr) {
+      gBacklight->on();
+    }
+    return;
+  }
+  auto lcd = gBoard != nullptr ? gBoard->getLCD() : nullptr;
+  if (lcd != nullptr && !lcd->del()) {
+    Serial.println("Sleep: LCD del failed");
+  }
+  setLcdReset(false);
+  gSleeping = true;
+
+  while (!readIgnitionOn()) {
+    esp_sleep_enable_timer_wakeup(SLEEP_POLL_US);
+    const esp_err_t err = esp_light_sleep_start();
+    if (err != ESP_OK) {
+      delay(SLEEP_POLL_MS);
+    }
+  }
+
+  Serial.println("Wake: ignition on, restoring display");
+  resetLcdPanel();
+  if (lcd != nullptr && !lcd->begin()) {
+    Serial.println("Wake: LCD begin failed");
+  }
+
+  lvgl_port_lock(-1);
+  lvgl_port_sync_tick();
+  updateCb(nullptr);
+  lv_obj_invalidate(lv_scr_act());
+  lv_refr_now(nullptr);
+  lvgl_port_resume();
+  lvgl_port_unlock();
+
+  if (gBacklight != nullptr) {
+    gBacklight->on();
+  }
+  gLastUpdateMs = millis();
+  gSleeping = false;
+  Serial.println("Display on");
+}
+
 }  // namespace
 
 void setup() {
@@ -202,7 +295,8 @@ void setup() {
 
   gGps.begin(GPS_RX_PIN, GPS_TX_PIN, GPS_BAUD, GPS_HOLD_MS);
 
-  Board* board = new Board();
+  gBoard = new Board();
+  Board* board = gBoard;
   board->init();
 
   auto lcd = board->getLCD();
@@ -216,6 +310,10 @@ void setup() {
   }
 #endif
   assert(board->begin());
+  gBacklight = board->getBacklight();
+  if (gBacklight != nullptr) {
+    gBacklight->on();
+  }
 
   gIoPresent = gIo.begin();
   Serial.printf("AW9523B: %s at 0x%02X\n",
@@ -227,7 +325,7 @@ void setup() {
   Serial.println("Creating UI");
   lvgl_port_lock(-1);
   ui::init();
-  lv_timer_create(updateCb, 50, nullptr);
+  lv_timer_create(updateCb, INPUT_UPDATE_MS, nullptr);
   lvgl_port_unlock();
 
   gPrefs.begin("t3dash", false);
@@ -252,18 +350,28 @@ void setup() {
 void loop() {
   handleSerial();
 
-  lvgl_port_lock(-1);
-  const bool clockChanged = ui::consumeClockChanged();
-  lvgl_port_unlock();
-  if (clockChanged) {
-    saveClock();
-  }
+  if (!gSleeping) {
+    lvgl_port_lock(-1);
+    const bool clockChanged = ui::consumeClockChanged();
+    const bool readyForSleep = ui::sleepReady();
+    lvgl_port_unlock();
+    if (clockChanged) {
+      saveClock();
+    }
 
-  const uint32_t now = millis();
-  if (now - gLastClockSaveMs >= CLOCK_SAVE_MS) {
-    gLastClockSaveMs = now;
-    saveClock();
-    saveOdometer();
+    const uint32_t now = millis();
+    if (now - gLastClockSaveMs >= CLOCK_SAVE_MS) {
+      gLastClockSaveMs = now;
+      saveClock();
+      saveOdometer();
+    }
+
+    if (readyForSleep && gIoPresent && !gDemoMode) {
+      saveClock();
+      saveOdometer();
+      gLastClockSaveMs = millis();
+      enterSleep();
+    }
   }
   delay(20);
 }

@@ -72,6 +72,8 @@ lv_obj_t* g_iconBeam = nullptr;
 lv_obj_t* g_iconFog = nullptr;
 lv_obj_t* g_turnLeft = nullptr;
 lv_obj_t* g_turnRight = nullptr;
+TurnBlink g_turnLeftBlink;
+TurnBlink g_turnRightBlink;
 
 lv_obj_t* g_tempValue = nullptr;
 lv_obj_t* g_tempFill = nullptr;
@@ -588,9 +590,8 @@ void designDUpdate(const Values& v) {
   }
   setIconState(g_iconFog, v.fogLight);
 
-  const bool blinkOn = ((lv_tick_get() / 350U) & 1U) == 0U;
-  const bool leftOn = v.turnLeft && blinkOn;
-  const bool rightOn = v.turnRight && blinkOn;
+  const bool leftOn = g_turnLeftBlink.update(v.turnLeft);
+  const bool rightOn = g_turnRightBlink.update(v.turnRight);
   if (leftOn) {
     lv_obj_clear_flag(g_turnLeft, LV_OBJ_FLAG_HIDDEN);
   } else {
