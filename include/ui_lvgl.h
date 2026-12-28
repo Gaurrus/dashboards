@@ -12,6 +12,10 @@ void init();
 void update(const Values& v);
 void skipBoot();
 
+// True once the ignition-off goodbye screen has faded to black, so the
+// firmware can turn the backlight off and enter sleep.
+bool sleepReady();
+
 // Screen brightness in percent (0..100). Implemented as a black overlay so it
 // works on panels whose backlight is switch-only (Waveshare 7").
 void setBrightness(int percent);

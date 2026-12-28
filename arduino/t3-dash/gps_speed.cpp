@@ -3,10 +3,21 @@
 GpsSpeed::GpsSpeed(uint8_t uartNum) : serial_(uartNum) {}
 
 void GpsSpeed::begin(int rxPin, int txPin, uint32_t baud, uint32_t holdMs) {
+  rxPin_ = rxPin;
+  txPin_ = txPin;
+  baud_ = baud;
   holdMs_ = holdMs;
   // A 1 Hz NMEA burst is ~500 bytes; keep enough headroom for a busy UI task.
   serial_.setRxBufferSize(1024);
   serial_.begin(baud, SERIAL_8N1, rxPin, txPin);
+}
+
+void GpsSpeed::restart() {
+  if (rxPin_ < 0) {
+    return;
+  }
+  serial_.end();
+  serial_.begin(baud_, SERIAL_8N1, rxPin_, txPin_);
 }
 
 void GpsSpeed::poll() {

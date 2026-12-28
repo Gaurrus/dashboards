@@ -90,6 +90,8 @@ lv_obj_t* g_iconBrake = nullptr;
 lv_obj_t* g_iconBrakeFault = nullptr;
 lv_obj_t* g_turnLeft = nullptr;
 lv_obj_t* g_turnRight = nullptr;
+TurnBlink g_turnLeftBlink;
+TurnBlink g_turnRightBlink;
 
 constexpr uint32_t BOOT_SPLASH_MS = 1800;
 constexpr uint32_t BOOT_UP_MS = 900;
@@ -1254,9 +1256,10 @@ void applyValues(const Values& v) {
     setImgOpa(g_iconBeam, LV_OPA_20);
   }
 
-  const bool blinkOn = g_selfTestActive ? true : (((lv_tick_get() / 350U) & 1U) == 0U);
-  setBlinking(g_turnLeft, v.turnLeft, blinkOn);
-  setBlinking(g_turnRight, v.turnRight, blinkOn);
+  const bool leftOn = g_turnLeftBlink.update(v.turnLeft, g_selfTestActive);
+  const bool rightOn = g_turnRightBlink.update(v.turnRight, g_selfTestActive);
+  setBlinking(g_turnLeft, v.turnLeft, leftOn);
+  setBlinking(g_turnRight, v.turnRight, rightOn);
 
   ui::internal::clockUpdate();
 }
@@ -1749,6 +1752,10 @@ void update(const Values& v) {
 
 void skipBoot() {
   g_bootSkipped = true;
+}
+
+bool sleepReady() {
+  return ui::internal::byeSleepReady();
 }
 
 }  // namespace ui

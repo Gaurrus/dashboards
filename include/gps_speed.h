@@ -13,6 +13,9 @@ class GpsSpeed {
   explicit GpsSpeed(uint8_t uartNum = 1);
 
   void begin(int rxPin, int txPin, uint32_t baud = 9600, uint32_t holdMs = 3000);
+
+  // Reinitialize the UART after light sleep without losing parser state.
+  void restart();
   void poll();
 
   bool speedValid() const { return speedValid_; }
@@ -28,6 +31,9 @@ class GpsSpeed {
  private:
   HardwareSerial serial_;
   TinyGPSPlus gps_;
+  int rxPin_ = -1;
+  int txPin_ = -1;
+  uint32_t baud_ = 9600;
   uint32_t holdMs_ = 3000;
   float speedKmh_ = 0.0f;
   bool speedValid_ = false;
