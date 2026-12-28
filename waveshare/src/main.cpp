@@ -7,6 +7,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <esp_display_panel.hpp>
+#include <esp_lcd_panel_rgb.h>
 #include <esp_sleep.h>
 #include <lvgl.h>
 #include <stdio.h>
@@ -30,7 +31,6 @@ constexpr uint32_t CLOCK_SAVE_MS = 10UL * 60UL * 1000UL;
 constexpr uint32_t INPUT_UPDATE_MS = 25;
 constexpr uint32_t SLEEP_POLL_MS = 100;
 constexpr uint64_t SLEEP_POLL_US = (uint64_t)SLEEP_POLL_MS * 1000ULL;
-constexpr int LCD_RST_EXPANDER_PIN = 3;  // CH422G IO3, active-low reset
 constexpr uint32_t ADC_CONVERSION_MS = 12;  // 128 SPS (~8 ms) + margin
 
 // NEO-6M on the UART2 header. The board slide switch must route UART0
@@ -405,28 +405,6 @@ bool readIgnitionOn() {
   return (io & (1u << 7)) == 0;
 }
 
-void setLcdReset(bool high) {
-  if (gBoard == nullptr) {
-    return;
-  }
-  auto expander = gBoard->getIO_Expander();
-  if (expander == nullptr) {
-    return;
-  }
-  auto base = expander->getBase();
-  if (base == nullptr) {
-    return;
-  }
-  base->digitalWrite(LCD_RST_EXPANDER_PIN, high ? 1 : 0);
-}
-
-void resetLcdPanel() {
-  setLcdReset(false);
-  vTaskDelay(pdMS_TO_TICKS(10));
-  setLcdReset(true);
-  vTaskDelay(pdMS_TO_TICKS(100));
-}
-
 void enterSleep() {
   if (gDemoMode || !gIoPresent || readIgnitionOn()) {
     return;
@@ -442,34 +420,41 @@ void enterSleep() {
     }
     return;
   }
-  auto lcd = gBoard != nullptr ? gBoard->getLCD() : nullptr;
-  if (lcd != nullptr && !lcd->del()) {
-    Serial.println("Sleep: LCD del failed");
-  }
-  setLcdReset(false);
   gSleeping = true;
 
+  uint32_t lastSleepErrorLogMs = 0;
   while (!readIgnitionOn()) {
-    esp_sleep_enable_timer_wakeup(SLEEP_POLL_US);
-    const esp_err_t err = esp_light_sleep_start();
+    esp_err_t err = esp_sleep_enable_timer_wakeup(SLEEP_POLL_US);
+    if (err == ESP_OK) {
+      err = esp_light_sleep_start();
+    }
     if (err != ESP_OK) {
+      const uint32_t now = millis();
+      if (lastSleepErrorLogMs == 0 || now - lastSleepErrorLogMs >= 5000) {
+        Serial.printf("Sleep: wakeup error %d\n", (int)err);
+        lastSleepErrorLogMs = now;
+      }
       delay(SLEEP_POLL_MS);
     }
   }
 
   Serial.println("Wake: ignition on, restoring display");
-  resetLcdPanel();
-  if (lcd != nullptr && !lcd->begin()) {
-    Serial.println("Wake: LCD begin failed");
+  // The RGB panel stayed initialized; restart DMA in case light sleep
+  // paused it mid-frame, then let LVGL redraw while the backlight is still off.
+  auto lcd = gBoard != nullptr ? gBoard->getLCD() : nullptr;
+  if (lcd != nullptr) {
+    auto panel = lcd->getRefreshPanelHandle();
+    if (panel != nullptr) {
+      esp_lcd_rgb_panel_restart(panel);
+    }
   }
-
-  lvgl_port_lock(-1);
-  lvgl_port_sync_tick();
-  updateCb(nullptr);
-  lv_obj_invalidate(lv_scr_act());
-  lv_refr_now(nullptr);
   lvgl_port_resume();
+  lvgl_port_lock(-1);
+  if (lv_scr_act() != nullptr) {
+    lv_obj_invalidate(lv_scr_act());
+  }
   lvgl_port_unlock();
+  delay(60);
 
   if (gBacklight != nullptr) {
     gBacklight->on();
