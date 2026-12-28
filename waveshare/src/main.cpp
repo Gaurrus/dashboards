@@ -439,6 +439,8 @@ void enterSleep() {
   }
 
   Serial.println("Wake: ignition on, restoring display");
+  // UART state may not survive light sleep on every board revision.
+  gGps.restart();
   // The RGB panel stayed initialized; restart DMA in case light sleep
   // paused it mid-frame, then let LVGL redraw while the backlight is still off.
   auto lcd = gBoard != nullptr ? gBoard->getLCD() : nullptr;
